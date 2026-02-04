@@ -76,9 +76,9 @@ Once the repository is cloned, each team member must:
 | Milo Pesce Ares   | mpesceares@sfsu.edu    | milo-pa              | Team Lead           |
 | Elijah Waterman   | ewaterman@sfsu.edu     | Jahwat               | Chud                |
 | Rosa Melton       | rmelton@sfsu.edu       | murlokian            | sommelier           |
+| Patricia Payumo   | ppayumo@sfsu.edu       | tsuchiii             | wine drinker        |
 | [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
-| [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
-| [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
+
 
 
 ##
