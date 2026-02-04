@@ -71,13 +71,13 @@ Once the repository is cloned, each team member must:
 
 **Important:** Pushing directly to the repository without creating a pull request will result in point deductions in Milestone 1.
 
-| Team Member       | SFSU Email Address     | GitHub Username      | Roles (optional)    |
-|-------------------|------------------------|----------------------|---------------------|
-| Milo Pesce Ares   | mpesceares@sfsu.edu    | milo-pa              | Team Lead           |
-| Elijah Waterman   | ewaterman@sfsu.edu     | Jahwat               | Chud                |
-| Rosa Melton       | rmelton@sfsu.edu       | murlokian            | sommelier           |
-| Patricia Payumo   | ppayumo@sfsu.edu       | tsuchiii             | wine drinker        |
-| [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
+| Team Member         | SFSU Email Address     | GitHub Username      | Roles (optional)    |
+|---------------------|------------------------|----------------------|---------------------|
+| Milo Pesce Ares     | mpesceares@sfsu.edu    | milo-pa              | Team Lead           |
+| Elijah Waterman     | ewaterman@sfsu.edu     | Jahwat               | Chud                |
+| Rosa Melton         | rmelton@sfsu.edu       | murlokian            | sommelier           |
+| Patricia Ann Payumo | ppayumo@sfsu.edu       | tsuchiii             | Master of Wine      |
+| [Enter full name]   | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
 
 
 
