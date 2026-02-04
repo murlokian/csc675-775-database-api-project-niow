@@ -73,7 +73,7 @@ Once the repository is cloned, each team member must:
 
 | Team Member       | SFSU Email Address     | GitHub Username      | Roles (optional)    |
 |-------------------|------------------------|----------------------|---------------------|
-| [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | Team Lead           |
+| Milo Pesce Ares   | mpesceares@sfsu.edu    | milo-pa              | Team Lead           |
 | [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
 | [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
 | [Enter full name] | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
