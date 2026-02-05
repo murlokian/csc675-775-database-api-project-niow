@@ -77,7 +77,7 @@ Once the repository is cloned, each team member must:
 | Elijah Waterman     | ewaterman@sfsu.edu     | Jahwat               | Chud                |
 | Rosa Melton         | rmelton@sfsu.edu       | murlokian            | sommelier           |
 | Patricia Ann Payumo | ppayumo@sfsu.edu       | tsuchiii             | Master of Wine      |
-| [Enter full name]   | [Enter SFSU email]     | [Enter GitHub user]  | [Enter GitHub user] |
+| Boshra Alzindeni    | balzindeni@sfsu.edu    | boshra-al            | cat connoisseur     |
 
 
 
