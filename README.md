@@ -73,11 +73,11 @@ Once the repository is cloned, each team member must:
 
 | Team Member         | SFSU Email Address     | GitHub Username      | Roles (optional)    |
 |---------------------|------------------------|----------------------|---------------------|
-| Milo Pesce Ares     | mpesceares@sfsu.edu    | milo-pa              | Team Lead           |
-| Elijah Waterman     | ewaterman@sfsu.edu     | Jahwat               | Chud                |
-| Rosa Melton         | rmelton@sfsu.edu       | murlokian            | sommelier           |
+| Milo Pesce Ares     | mpesceares@sfsu.edu    | milo-pa              | Master Chef         |
+| Elijah Waterman     | ewaterman@sfsu.edu     | Jahwat               | Chud de Cuisine     |
+| Rosa Melton         | rmelton@sfsu.edu       | murlokian            | Sous Chef           |
 | Patricia Ann Payumo | ppayumo@sfsu.edu       | tsuchiii             | Master of Wine      |
-| Boshra Alzindeni    | balzindeni@sfsu.edu    | boshra-al            | cat connoisseur     |
+| Boshra Alzindeni    | balzindeni@sfsu.edu    | boshra-al            | chat connoisseur    |
 
 
 
@@ -91,7 +91,7 @@ Once brainstormed and approved by the instructor, add your team alias and your p
 
 | Team Alias | Project Title | Project Description |
 |-----------|---------------|---------------------|
-| [Alias]   | [Title]       | [Brief description] |
+|  NIOW     | [Title]       | A social app that gamifies cooking |
 
 Once your team alias is determined, update your repository URL and replace your username with your team alias. For 
 example, if my team alias is `overlords`, a repository originally named:
