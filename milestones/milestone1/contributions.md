@@ -1,3 +1,5 @@
+## DRAFT 1 - 2/10/2026
+
 Milo Pesce Ares
 - Delegated sections for completion
 - Scheduled weekly team meetings 
@@ -16,3 +18,25 @@ Patricia Ann Payumo
 Boshra Alzindeni
 - Outlined Milestone 1 ideas and write-up
 - Functional Requirements for Recipe and Game entities
+
+## DRAFT 2 - 2/17/2026
+
+Milo Pesce Ares
+- Established goals for Draft 2, went over Professor's feedback.
+- Assigned entities to review for each team member.
+- Added git guidelines for consistent repo contributions.
+- Final review of entities and consistencies in language + formatting.
+
+Elijah Waterman
+- Functional Requirements for entities 'Notification' through 'Recipe'.
+
+Rosa Melton
+- Minor revisions to Project Description.
+- Functional Requirements for entities 'User' through 'Block'
+- Reviewed entities for consistent language and types.
+
+Patricia Ann Payumo
+- Functional Requirements for entities 'Category' through 'Ingredient'.
+
+Boshra Alzindeni
+- Functional Requirments for 'Game' through 'Submission'.
