@@ -50,10 +50,14 @@ Elijah Waterman
 - 
 
 Rosa Melton
-- 
+- Contributed to EER relations for Participant, Vote, and Submission
+- Created EER section for Multimedia, Image and Video
+- Contributed to EER section for Comment and Like 
+- Revised cardinality for Account and Vote to keep entity types consistent
 
 Patricia Ann Payumo
 - 
 
 Boshra Alzindeni
-- Assisted in creating the EER, specifically contributing the entiies relating to Recipe, Ingredient, Allergen, and Category, and portions of the entities Game, CookOff, and Duel.
+- Contributed to EER for entities Recipe, Allergen, Ingredient, and Category
+- Created EER section for Game, CookOff, and Duel
