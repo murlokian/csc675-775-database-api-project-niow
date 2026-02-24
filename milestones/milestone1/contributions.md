@@ -40,3 +40,20 @@ Patricia Ann Payumo
 
 Boshra Alzindeni
 - Functional Requirments for 'Game' through 'Submission'.
+
+## VERSION 1 - 2/24/2026
+
+Milo Pesce Ares
+- 
+
+Elijah Waterman
+- 
+
+Rosa Melton
+- 
+
+Patricia Ann Payumo
+- 
+
+Boshra Alzindeni
+- Assisted in creating the EER, specifically contributing the entiies relating to Recipe, Ingredient, Allergen, and Category, and portions of the entities Game, CookOff, and Duel.
