@@ -57,7 +57,6 @@ Milo Pesce Ares
 
 - Reviewed all work before submission
 - Directed and divided work among team members and provided reminders
-- Reviewed all work before submission
 - Worked on EER for relations, added the rest of the foreign and primary keys, and added Collections, CollectedRecipe
 
 Elijah Waterman
@@ -81,3 +80,31 @@ Boshra Alzindeni
 
 - Contributed to EER for entities Recipe, Allergen, Ingredient, and Category
 - Created EER section for Game, CookOff, and Duel
+
+## Version 2 - 3/2/2026
+
+Milo Pesce Ares
+
+- Reviewed all work before submission
+- Directed and divided work among team members and provided reminders
+- Contributed to EER for checking all relations, adding Account/Login, CookLog
+
+Elijah Waterman
+
+- Completed the Entity Set Description and aligned it with EER and functional reqs.
+- Implemented all version 1 feedback Entity Set Desc.
+
+Rosa Melton
+
+- Went to office hours several times for clarification
+- Contributed to EER for Admin, Roles, Actions, Users, Account, Cuisine, Course, Diet
+
+Patricia Ann Payumo
+
+- Completed the Functional Requirements and aligned them with EER
+- Implemented version 1 feedback on Functional Reqs.
+
+Boshra Alzindeni
+
+- Contributed to EER in Notifications, Hashtags, and Block
+- Very active with reviews
