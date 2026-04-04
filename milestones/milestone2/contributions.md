@@ -41,7 +41,7 @@ Boshra Alzindeni
   - Courses
   - Diets
 
-## Version 2 - 3/20/2026
+## Version 1 - 3/20/2026
 
 Milo Pesce Ares
 
@@ -77,3 +77,21 @@ Boshra Alzindeni
   - Cuisines
   - Courses
   - Diets
+
+## Version 2 - 4/7/2026
+
+Milo Pesce Ares
+
+
+Elijah Waterman
+
+
+Rosa Melton
+
+
+Patricia Ann Payumo
+
+
+Boshra Alzindeni
+
+
