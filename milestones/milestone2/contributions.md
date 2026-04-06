@@ -78,20 +78,26 @@ Boshra Alzindeni
   - Courses
   - Diets
 
-## Version 2 - 4/7/2026
+## Version 2 - 4/6/2026
 
 Milo Pesce Ares
-
+- Fixed normalization of their version 1 tables
+- Organized feedback and review
 
 Elijah Waterman
-
+- Fixed normalization of their version 1 tables
 
 Rosa Melton
-
+- Completed the entire .mwb diagram
+- Forward and reverse engineered to .sql and fixed all SQL/Diagram errors
+- Fixed normalization of their version 1 tables
+- Normalized several other tables
 
 Patricia Ann Payumo
-
+- Fixed normalization of their version 1 tables
+- Normalized several other tables
 
 Boshra Alzindeni
-
+- Fixed normalization formatting
+- Normalized many more tables
 
