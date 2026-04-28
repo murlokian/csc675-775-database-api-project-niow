@@ -3,3 +3,6 @@
 
 # MySQL Workbench
 *.bak
+
+.env
+.venv 

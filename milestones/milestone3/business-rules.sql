@@ -1,4 +1,4 @@
----------------- Business Rules for CSC 675/775 Database Project: Food Fight - Team Niow ----------------
+-- Business Rules for CSC 675/775 Database Project: Food Fight - Team Niow ----------------
 
 USE mydb;
 
@@ -7,7 +7,7 @@ DELIMITER $$
 /*
  Business Rule 1: User Relationship Integrity
  */
-----------Rule 1 implementation Goes here
+
 CREATE FUNCTION sort_friendship_ids(id_a INT, id_b INT)
 RETURNS JSON
 DETERMINISTIC
@@ -53,7 +53,6 @@ END$$
 /*
  Business Rule 2: Recipe Interaction Integrity
  */
-----------Rule 2 implementation Goes here
 
 CREATE TRIGGER before_insert_like
 BEFORE INSERT ON `Like`
@@ -77,7 +76,7 @@ END$$
 /*
  Business Rule 3: Game Type Structural Enforcement
  */
-----------Rule 3 implementation Goes here
+
 CREATE FUNCTION countVotes(p_game_id INT)
 RETURNS INT
 READS SQL DATA
@@ -152,30 +151,52 @@ BEGIN
     END IF;
 END$$
 
-
+---------- Rule 3 implementation Goes here
 
 /*
  Business Rule 4: An Achievement Cannot be Awarded to the Same Account Twice
  */
-----------Rule 4 implementation Goes here
+---------- Rule 4 implementation Goes here
 
 
 /*
  Business Rule 5: A Participant Cannot Vote on Their Own Submission
  */
-----------Rule 5 implementation Goes here
+---------- Rule 5 implementation Goes here
 
 
 /*
  Business Rule 6: A Recipe's Ingredient List Cannot Duplicate Ingredients
  */
-----------Rule 6 implementation Goes here
+---------- Rule 6 implementation Goes here
 
 
 /*
  Business Rule 7: A Challenge Must Have an End Date Later Than Its Start DAte
  */
-----------Rule 7 implementation Goes here
+DROP TRIGGER IF EXISTS CHECK_INSERT_CHALLENGE_DATE $$
+
+# CREATE TRIGGER CHECK_INSERT_CHALLENGE_DATE
+#     BEFORE INSERT ON challenges
+#     FOR EACH ROW
+#     BEGIN
+#         IF new.end_at <= new.begin_at THEN
+#            COMMENT 'Inserted Challenge end_at must be later than begin_at'
+#            DO
+#     END IF;
+# END $$
+
+# DROP TRIGGER IF EXISTS CHECK_UPDATE_CHALLENGE_DATE $$
+
+# CREATE TRIGGER CHECK_UPDATE_CHALLENGE_DATE
+#     BEFORE UPDATE ON challenges
+#     FOR EACH ROW
+#     BEGIN
+#         IF new.end_at <= new.begin_at THEN
+#             COMMENT 'Updated Challenge end_at must be later than begin_at'
+#             DO
+#     END IF;
+# END $$
 
 /*
  Business Rule 8: Deleting a User Must Anonymize Their Recipes Rather than Delete Them
@@ -199,7 +220,13 @@ CREATE TRIGGER ANONYMIZE_USER_BEFORE_DELETE_TRIG
 /*
  Business Rule 9: Monthly Cooking Summary Must Be Computable from CookLog Data
  */
-----------Rule 9 implementation Goes here
+DROP TABLE IF EXISTS MonthlyCookingSummary;
+
+        CREATE TABLE MonthlyCookingSummary(
+            account_id INT UNSIGNED NOT NULL,
+            summary_month DATE NOT NULL
+
+        )
 
 
 /*
@@ -231,8 +258,8 @@ CREATE TRIGGER CHECK_BLOCK_BEFORE_LIKE_TRIG
         SELECT EXISTS (
             SELECT 1
             FROM blocks
-            WHERE (requestor_id = NEW.use_id AND target_id = recipe_owner_id)
-                OR (requestor_id = recipe_owner_id AND target_id = NEW.use_id)
+            WHERE (requester_id = NEW.user_id AND target_id = recipe_owner_id)
+                OR (requester_id = recipe_owner_id AND target_id = NEW.user_id)
         ) INTO block_exists;
 
         IF block_exists THEN
@@ -261,8 +288,8 @@ CREATE TRIGGER CHECK_BLOCK_BEFORE_COMMENT_TRIG
         SELECT EXISTS(
             SELECT 1
             FROM blocks
-            WHERE (requestor_id = NEW.use_id AND target_id = recipe_owner_id)
-                OR (requestor_id = recipe_owner_id AND target_id = NEW.use_id)
+            WHERE (requester_id = NEW.user_id AND target_id = recipe_owner_id)
+                OR (requester_id = recipe_owner_id AND target_id = NEW.user_id)
         ) INTO block_exists;
 
         IF block_exists THEN
@@ -298,8 +325,8 @@ CREATE TRIGGER CHECK_BLOCK_BEFORE_VOTES_TRIG
         SELECT EXISTS (
             SELECT 1
             FROM blocks
-            WHERE (requestor_id = voter_user_id AND target_id = submission_owner_user_id)
-                OR (requestor_id = submission_owner_user_id AND target_id = voter_user_id)
+            WHERE (requester_id = voter_user_id AND target_id = submission_owner_user_id)
+                OR (requester_id = submission_owner_user_id AND target_id = voter_user_id)
         ) INTO block_exists;
 
         IF block_exists THEN
@@ -319,7 +346,7 @@ CREATE TRIGGER CHECK_RECIPE_OWNERSHIP_BEFORE_UPDATING_TRIG
     BEFORE UPDATE ON recipes
     FOR EACH ROW
     BEGIN
-        --OLD.user_id is the original owner in database
+        -- OLD.user_id is the original owner in database
         -- @acting_user_id is used before the UPDATE to identify who's attempting the change.
         IF @acting_user_id IS NULL or @acting_user_id != OLD.user_id THEN
             SIGNAL SQLSTATE '45000'
@@ -334,7 +361,7 @@ CREATE TRIGGER CHECK_RECIPE_OWNERSHIP_BEFORE_DELETE_TRIG
     BEFORE UPDATE ON recipes
     FOR EACH ROW
     BEGIN
-        --OLD.user_id is the original owner in database
+        -- OLD.user_id is the original owner in database
         -- @acting_user_id is used before the DELETE to identify who's attempting the change.
         IF @acting_user_id IS NULL or @acting_user_id != OLD.user_id THEN
             SIGNAL SQLSTATE '45000'
