@@ -8,18 +8,150 @@ DELIMITER $$
  Business Rule 1: User Relationship Integrity
  */
 ----------Rule 1 implementation Goes here
+CREATE FUNCTION sort_friendship_ids(id_a INT, id_b INT)
+RETURNS JSON
+DETERMINISTIC
+BEGIN
+    IF id_a < id_b THEN
+        RETURN JSON_OBJECT('a', id_a, 'b', id_b);
+    ELSE
+        RETURN JSON_OBJECT('a', id_b, 'b', id_a);
+    END IF;
+END$$
 
+CREATE TRIGGER before_insert_friendship
+BEFORE INSERT ON Friendship
+FOR EACH ROW
+BEGIN
+    DECLARE sorted JSON;
+
+    -- Reject self-referencing friendship
+    IF NEW.user_id_a = NEW.user_id_b THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'A user cannot form a Friendship with themselves.';
+    END IF;
+
+    -- Normalize ID order using helper function
+    SET sorted = sort_friendship_ids(NEW.user_id_a, NEW.user_id_b);
+    SET NEW.user_id_a = JSON_UNQUOTE(JSON_EXTRACT(sorted, '$.a'));
+    SET NEW.user_id_b = JSON_UNQUOTE(JSON_EXTRACT(sorted, '$.b'));
+END$$
+
+ALTER TABLE Friendship
+ADD CONSTRAINT uq_friendship_pair UNIQUE (user_id_a, user_id_b);
+
+CREATE TRIGGER before_insert_block
+BEFORE INSERT ON Block
+FOR EACH ROW
+BEGIN
+    IF NEW.requester_id = NEW.target_id THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'A user cannot block themselves.';
+    END IF;
+END$$
 
 /*
  Business Rule 2: Recipe Interaction Integrity
  */
 ----------Rule 2 implementation Goes here
 
+CREATE TRIGGER before_insert_like
+BEFORE INSERT ON `Like`
+FOR EACH ROW
+BEGIN
+    DECLARE active_like_count INT;
 
+    SELECT COUNT(*) INTO active_like_count
+    FROM `Like`
+    WHERE account_id = NEW.account_id
+      AND recipe_id  = NEW.recipe_id
+      AND removed_at IS NULL;
+
+    IF active_like_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'An active Like already exists for this account and recipe.';
+    END IF;
+END$$
+
+ 
 /*
  Business Rule 3: Game Type Structural Enforcement
  */
 ----------Rule 3 implementation Goes here
+CREATE FUNCTION countVotes(p_game_id INT)
+RETURNS INT
+READS SQL DATA
+BEGIN
+    DECLARE vote_total INT;
+
+    SELECT COUNT(*) INTO vote_total
+    FROM Vote v
+    JOIN Submission s ON v.submission_id = s.submission_id
+    WHERE s.game_id = p_game_id;
+
+    RETURN vote_total;
+END$$
+
+ CREATE TRIGGER before_insert_participant
+BEFORE INSERT ON Participant
+FOR EACH ROW
+BEGIN
+    DECLARE participant_count INT;
+    DECLARE is_duel INT;
+
+    -- Check if this game is a Duel
+    SELECT COUNT(*) INTO is_duel
+    FROM Duel
+    WHERE game_id = NEW.game_id;
+
+    -- Only apply the cap if it is a Duel
+    IF is_duel > 0 THEN
+        SELECT COUNT(*) INTO participant_count
+        FROM Participant
+        WHERE game_id = NEW.game_id;
+
+        IF participant_count >= 2 THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'A Duel cannot have more than two Participants.';
+        END IF;
+    END IF;
+END$$
+ 
+CREATE TRIGGER before_update_game_cookoff
+BEFORE UPDATE ON Game
+FOR EACH ROW
+BEGIN
+    DECLARE is_cookoff INT;
+    DECLARE submission_count INT;
+
+    -- Only run this check if end_at is being set for the first time
+    IF NEW.end_at IS NOT NULL AND OLD.end_at IS NULL THEN
+
+        -- Check if this game is a CookOff
+        SELECT COUNT(*) INTO is_cookoff
+        FROM CookOff
+        WHERE game_id = NEW.game_id;
+
+        IF is_cookoff > 0 THEN
+            SELECT COUNT(*) INTO submission_count
+            FROM Submission
+            WHERE game_id = NEW.game_id;
+
+            IF submission_count = 0 THEN
+                SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'A CookOff cannot close and tally votes without at least one Submission.';
+            END IF;
+
+            -- Even if there are submissions, block vote tallying if countVotes returns 0
+            IF countVotes(NEW.game_id) = 0 THEN
+                SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'A CookOff cannot tally votes — no votes have been cast yet.';
+            END IF;
+        END IF;
+
+    END IF;
+END$$
+
 
 
 /*
