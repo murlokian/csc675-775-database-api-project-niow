@@ -176,27 +176,30 @@ END$$
  */
 DROP TRIGGER IF EXISTS CHECK_INSERT_CHALLENGE_DATE $$
 
-# CREATE TRIGGER CHECK_INSERT_CHALLENGE_DATE
-#     BEFORE INSERT ON challenges
-#     FOR EACH ROW
-#     BEGIN
-#         IF new.end_at <= new.begin_at THEN
-#            COMMENT 'Inserted Challenge end_at must be later than begin_at'
-#            DO
-#     END IF;
-# END $$
+-- BEFORE INSERT trigger
 
-# DROP TRIGGER IF EXISTS CHECK_UPDATE_CHALLENGE_DATE $$
+CREATE TRIGGER CHECK_INSERT_CHALLENGE_DATE
+    BEFORE INSERT ON challenges
+    FOR EACH ROW
+    BEGIN
+    IF NEW.end_at <= NEW.begin_at THEN
+        -- force failure by violating NOT NULL constraint
+        SET NEW.end_at = NULL;
+    END IF;
+END $$
 
-# CREATE TRIGGER CHECK_UPDATE_CHALLENGE_DATE
-#     BEFORE UPDATE ON challenges
-#     FOR EACH ROW
-#     BEGIN
-#         IF new.end_at <= new.begin_at THEN
-#             COMMENT 'Updated Challenge end_at must be later than begin_at'
-#             DO
-#     END IF;
-# END $$
+-- BEFORE UPDATE trigger
+DROP TRIGGER IF EXISTS CHECK_UPDATE_CHALLENGE_DATE $$
+
+CREATE TRIGGER CHECK_UPDATE_CHALLENGE_DATE
+    BEFORE UPDATE ON challenges
+    FOR EACH ROW
+    BEGIN
+      IF NEW.end_at <= NEW.begin_at THEN
+        -- force failure by violating NOT NULL constraint
+        SET NEW.end_at = NULL;
+      END IF;
+END $$
 
 /*
  Business Rule 8: Deleting a User Must Anonymize Their Recipes Rather than Delete Them
