@@ -16,9 +16,9 @@ SHOW WARNINGS;
 USE `mydb` ;
 
 -- -----------------------------------------------------
--- Table `mydb`.`users`
+-- Table `mydb`.`Users`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`users` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Users` (
   `user_id` INT UNSIGNED NOT NULL,
   `username` VARCHAR(45) NULL DEFAULT NULL,
   `email` VARCHAR(100) NULL DEFAULT NULL,
@@ -37,9 +37,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`accounts`
+-- Table `mydb`.`Accounts`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`accounts` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Accounts` (
   `account_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
   `created_at` DATETIME NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`accounts` (
   INDEX `fk_account_user_idx` (`user_id` ASC) VISIBLE,
   CONSTRAINT `FK_ACCOUNT_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
@@ -55,9 +55,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`achievements`
+-- Table `mydb`.`Achievements`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`achievements` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Achievements` (
   `achievement_id` INT UNSIGNED NOT NULL,
   `code` VARCHAR(100) NOT NULL,
   `name` VARCHAR(100) NOT NULL,
@@ -71,9 +71,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`actions`
+-- Table `mydb`.`Actions`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`actions` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Actions` (
   `action_id` INT UNSIGNED NOT NULL,
   `code` VARCHAR(100) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
@@ -88,7 +88,7 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`admin`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`admin` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Admins` (
   `user_id` INT UNSIGNED NOT NULL,
   `granted_at` DATETIME NULL DEFAULT NULL,
   `granted_by` INT UNSIGNED NULL DEFAULT NULL,
@@ -96,12 +96,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`admin` (
   INDEX `fk_admin_granted_by_idx` (`granted_by` ASC) VISIBLE,
   CONSTRAINT `FK_ADMIN_GRANTED_BY`
     FOREIGN KEY (`granted_by`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `PKFK_ADMIN_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -110,9 +110,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`allergens`
+-- Table `mydb`.`Allergens`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`allergens` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Allergens` (
   `allergen_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
   `severity` VARCHAR(45) NULL DEFAULT NULL,
@@ -124,9 +124,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`ingredients`
+-- Table `mydb`.`Ingredients`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`ingredients` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Ingredients` (
   `ingredient_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
   `canonical_unit` VARCHAR(45) NULL DEFAULT NULL,
@@ -138,9 +138,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`allergencomponents`
+-- Table `mydb`.`AllergenComponents`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`allergencomponents` (
+CREATE TABLE IF NOT EXISTS `mydb`.`AllergenComponents` (
   `ingredient_id` INT UNSIGNED NOT NULL,
   `allergen_id` INT UNSIGNED NOT NULL,
   `notes` VARCHAR(255) NULL DEFAULT NULL,
@@ -148,12 +148,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`allergencomponents` (
   INDEX `fk_allergen_component_allergen_idx` (`allergen_id` ASC) VISIBLE,
   CONSTRAINT `FK_ALLERGEN_COMPONENT_ALLERGEN`
     FOREIGN KEY (`allergen_id`)
-    REFERENCES `mydb`.`allergens` (`allergen_id`)
+    REFERENCES `mydb`.`Allergens` (`allergen_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_ALLERGEN_COMPONENT_INGREDIENT`
     FOREIGN KEY (`ingredient_id`)
-    REFERENCES `mydb`.`ingredients` (`ingredient_id`)
+    REFERENCES `mydb`.`Ingredients` (`ingredient_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -162,9 +162,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`auditlog`
+-- Table `mydb`.`AuditLogs`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`auditlog` (
+CREATE TABLE IF NOT EXISTS `mydb`.`AuditLogs` (
   `audit_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NULL DEFAULT NULL,
   `action_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -173,16 +173,16 @@ CREATE TABLE IF NOT EXISTS `mydb`.`auditlog` (
   `ip_address` VARCHAR(45) NULL DEFAULT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`audit_id`),
-  INDEX `fk_auditlog_user_idx` (`user_id` ASC) VISIBLE,
-  INDEX `fk_auditlog_action_idx` (`action_id` ASC) VISIBLE,
-  CONSTRAINT `FK_AUDITLOG_ACTIONID`
+  INDEX `fk_auditlogs_user_idx` (`user_id` ASC) VISIBLE,
+  INDEX `fk_auditlogs_action_idx` (`action_id` ASC) VISIBLE,
+  CONSTRAINT `FK_AUDITLOGS_ACTIONID`
     FOREIGN KEY (`action_id`)
-    REFERENCES `mydb`.`actions` (`action_id`)
+    REFERENCES `mydb`.`Actions` (`action_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
-  CONSTRAINT `FK_AUDITLOG_USERID`
+  CONSTRAINT `FK_AUDITLOGS_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -191,36 +191,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`auditlogs`
+-- Table `mydb`.`Blocks`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`auditlogs` (
-  `audit_id` INT UNSIGNED NOT NULL,
-  `user_id` INT UNSIGNED NOT NULL,
-  `action_id` INT UNSIGNED NOT NULL,
-  `event_type` VARCHAR(100) NOT NULL,
-  `payload` JSON NULL DEFAULT NULL,
-  `ip_address` VARCHAR(45) NULL DEFAULT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`audit_id`, `user_id`, `action_id`),
-  INDEX `fk_auditlog_user_idx` (`user_id` ASC) VISIBLE,
-  INDEX `fk_auditlog_action_idx` (`action_id` ASC) VISIBLE,
-  CONSTRAINT `PKFK_AUDITLOG_ACTIONID`
-    FOREIGN KEY (`action_id`)
-    REFERENCES `mydb`.`actions` (`action_id`)
-    ON UPDATE CASCADE,
-  CONSTRAINT `PKFK_AUDITLOG_USERID`
-    FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb3;
-
-SHOW WARNINGS;
-
--- -----------------------------------------------------
--- Table `mydb`.`blocks`
--- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`blocks` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Blocks` (
   `requester_id` INT UNSIGNED NOT NULL,
   `target_id` INT UNSIGNED NOT NULL,
   `created_at` DATETIME NOT NULL,
@@ -228,11 +201,11 @@ CREATE TABLE IF NOT EXISTS `mydb`.`blocks` (
   INDEX `fk_block_target_idx` (`target_id` ASC) VISIBLE,
   CONSTRAINT `PKFK_BLOCK_REQUESTERID`
     FOREIGN KEY (`requester_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE,
   CONSTRAINT `PKFK_BLOCK_TARGETID`
     FOREIGN KEY (`target_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
@@ -240,9 +213,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`scoringrules`
+-- Table `mydb`.`ScoringRules`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`scoringrules` (
+CREATE TABLE IF NOT EXISTS `mydb`.`ScoringRules` (
   `scoring_rule_id` INT UNSIGNED NOT NULL,
   `action_name` VARCHAR(100) NOT NULL,
   `game_type` VARCHAR(100) NOT NULL,
@@ -257,9 +230,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`cuisines`
+-- Table `mydb`.`Cuisines`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`cuisines` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Cuisines` (
   `cuisine_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
@@ -272,9 +245,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`diets`
+-- Table `mydb`.`Diets`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`diets` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Diets` (
   `diet_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
@@ -287,9 +260,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`courses`
+-- Table `mydb`.`Courses`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`courses` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Courses` (
   `course_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
@@ -302,9 +275,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`recipes`
+-- Table `mydb`.`Recipes`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`recipes` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Recipes` (
   `recipe_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NULL DEFAULT NULL,
   `title` VARCHAR(200) NULL DEFAULT NULL,
@@ -323,22 +296,22 @@ CREATE TABLE IF NOT EXISTS `mydb`.`recipes` (
   INDEX `FK_RECIPES_CUISINEID_idx` (`cuisine_id` ASC) VISIBLE,
   CONSTRAINT `FK_RECIPES_CUISINEID`
     FOREIGN KEY (`cuisine_id`)
-    REFERENCES `mydb`.`cuisines` (`cuisine_id`)
+    REFERENCES `mydb`.`Cuisines` (`cuisine_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `PKFK_RECIPE_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `FK_RECIPES_DIETID`
     FOREIGN KEY (`diet_id`)
-    REFERENCES `mydb`.`diets` (`diet_id`)
+    REFERENCES `mydb`.`Diets` (`diet_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION,
   CONSTRAINT `FK_RECIPES_COURSEID`
     FOREIGN KEY (`course_id`)
-    REFERENCES `mydb`.`courses` (`course_id`)
+    REFERENCES `mydb`.`Courses` (`course_id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB
@@ -347,9 +320,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`games`
+-- Table `mydb`.`Games`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`games` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Games` (
   `game_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NULL DEFAULT NULL,
   `name` VARCHAR(100) NULL DEFAULT NULL,
@@ -361,7 +334,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`games` (
   INDEX `fk_game_recipe_idx` (`recipe_id` ASC) VISIBLE,
   CONSTRAINT `FK_GAME_RECIPEID`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -370,9 +343,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`challenges`
+-- Table `mydb`.`Challenges`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`challenges` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Challenges` (
   `game_id` INT UNSIGNED NOT NULL,
   `begin_at` DATETIME NULL DEFAULT NULL,
   `end_at` DATETIME NULL DEFAULT NULL,
@@ -383,12 +356,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`challenges` (
   INDEX `fk_challenge_scoring_rule_idx` (`scoring_rule_id` ASC) VISIBLE,
   CONSTRAINT `FK_CHALLENGE_SCORINGRULEID`
     FOREIGN KEY (`scoring_rule_id`)
-    REFERENCES `mydb`.`scoringrules` (`scoring_rule_id`)
+    REFERENCES `mydb`.`ScoringRules` (`scoring_rule_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `PKFK_CHALLENGES_GAMEID`
     FOREIGN KEY (`game_id`)
-    REFERENCES `mydb`.`games` (`game_id`)
+    REFERENCES `mydb`.`Games` (`game_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -397,9 +370,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`collections`
+-- Table `mydb`.`Collections`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`collections` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Collections` (
   `collection_id` INT UNSIGNED NOT NULL,
   `account_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
@@ -409,7 +382,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`collections` (
   INDEX `fk_collection_account_idx` (`account_id` ASC) VISIBLE,
   CONSTRAINT `FK_COLLECTION_ACCOUNTID`
     FOREIGN KEY (`account_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -418,9 +391,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`collectedrecipes`
+-- Table `mydb`.`CollectedRecipes`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`collectedrecipes` (
+CREATE TABLE IF NOT EXISTS `mydb`.`CollectedRecipes` (
   `collection_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
   `added_at` DATETIME NOT NULL,
@@ -428,12 +401,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`collectedrecipes` (
   INDEX `fk_collected_recipe_idx` (`recipe_id` ASC) VISIBLE,
   CONSTRAINT `FK_COLLECTED_COLLECTIONID`
     FOREIGN KEY (`collection_id`)
-    REFERENCES `mydb`.`collections` (`collection_id`)
+    REFERENCES `mydb`.`Collections` (`collection_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_COLLECTED_RECIPEID`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -442,9 +415,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`comments`
+-- Table `mydb`.`Comments`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`comments` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Comments` (
   `comment_id` INT UNSIGNED NOT NULL,
   `parent_comment_id` INT UNSIGNED NULL DEFAULT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
@@ -457,17 +430,17 @@ CREATE TABLE IF NOT EXISTS `mydb`.`comments` (
   INDEX `fk_comment_user_idx` (`user_id` ASC) VISIBLE,
   CONSTRAINT `PKFK_COMMENTS_PARENTID`
     FOREIGN KEY (`parent_comment_id`)
-    REFERENCES `mydb`.`comments` (`comment_id`)
+    REFERENCES `mydb`.`Comments` (`comment_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `PKFK_COMMENTS_RECIPEID`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `PKFK_COMMENTS_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -476,9 +449,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`participants`
+-- Table `mydb`.`Participants`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`participants` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Participants` (
   `participant_id` INT UNSIGNED NOT NULL,
   `game_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
@@ -488,12 +461,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`participants` (
   INDEX `fk_participant_user_idx` (`user_id` ASC) VISIBLE,
   CONSTRAINT `PKFK_PARTICIPANTS_GAMEID`
     FOREIGN KEY (`game_id`)
-    REFERENCES `mydb`.`games` (`game_id`)
+    REFERENCES `mydb`.`Games` (`game_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `PKFK_PARTICIPANTS_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -502,9 +475,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`submissions`
+-- Table `mydb`.`Submissions`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`submissions` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Submissions` (
   `submission_id` INT UNSIGNED NOT NULL,
   `participant_id` INT UNSIGNED NOT NULL,
   `game_id` INT UNSIGNED NOT NULL,
@@ -517,17 +490,17 @@ CREATE TABLE IF NOT EXISTS `mydb`.`submissions` (
   INDEX `fk_submission_multimedia_idx` (`multimedia_id` ASC) VISIBLE,
   CONSTRAINT `FK_SUBMISSION_GAMEID`
     FOREIGN KEY (`game_id`)
-    REFERENCES `mydb`.`games` (`game_id`)
+    REFERENCES `mydb`.`Games` (`game_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_SUBMISSION_MULTIMEDIAID`
     FOREIGN KEY (`multimedia_id`)
-    REFERENCES `mydb`.`multimedia` (`multimedia_id`)
+    REFERENCES `mydb`.`Multimedia` (`multimedia_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `FK_SUBMISSION_PARTICIPANTID`
     FOREIGN KEY (`participant_id`)
-    REFERENCES `mydb`.`participants` (`participant_id`)
+    REFERENCES `mydb`.`Participants` (`participant_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -536,9 +509,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`multimedia`
+-- Table `mydb`.`Multimedia`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`multimedia` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Multimedia` (
   `multimedia_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NULL DEFAULT NULL,
   `submission_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -552,12 +525,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`multimedia` (
   INDEX `fk_multimedia_cooklog_idx` (`cook_log_id` ASC) VISIBLE,
   CONSTRAINT `FK_MULTIMEDIA_RECIPEID`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `FK_MULTIMEDIA_SUBMISSIONID`
     FOREIGN KEY (`submission_id`)
-    REFERENCES `mydb`.`submissions` (`submission_id`)
+    REFERENCES `mydb`.`Submissions` (`submission_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -566,9 +539,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`cooklog`
+-- Table `mydb`.`CookLogs`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`cooklog` (
+CREATE TABLE IF NOT EXISTS `mydb`.`CookLogs` (
   `account_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
   `multimedia_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -578,19 +551,19 @@ CREATE TABLE IF NOT EXISTS `mydb`.`cooklog` (
   PRIMARY KEY (`account_id`, `recipe_id`),
   INDEX `fk_cooklog_recipe_idx` (`recipe_id` ASC) VISIBLE,
   INDEX `fk_cooklog_multimedia_idx` (`multimedia_id` ASC) VISIBLE,
-  CONSTRAINT `FK_COOKLOG_ACCOUNTID`
+  CONSTRAINT `FK_COOKLOGS_ACCOUNTID`
     FOREIGN KEY (`account_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `FK_COOKLOG_MULTIMEDIAID`
+  CONSTRAINT `FK_COOKLOGS_MULTIMEDIAID`
     FOREIGN KEY (`multimedia_id`)
-    REFERENCES `mydb`.`multimedia` (`multimedia_id`)
+    REFERENCES `mydb`.`Multimedia` (`multimedia_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
-  CONSTRAINT `FK_COOKLOG_RECIPEID`
+  CONSTRAINT `FK_COOKLOGS_RECIPEID`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -599,16 +572,16 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`cookoffs`
+-- Table `mydb`.`CookOffs`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`cookoffs` (
+CREATE TABLE IF NOT EXISTS `mydb`.`CookOffs` (
   `game_id` INT UNSIGNED NOT NULL,
   `rules_text` VARCHAR(1000) NULL DEFAULT NULL,
   `min_submissions` TINYINT NULL DEFAULT NULL,
   PRIMARY KEY (`game_id`),
   CONSTRAINT `PKFK_COOKOFFS_GAMEID`
     FOREIGN KEY (`game_id`)
-    REFERENCES `mydb`.`games` (`game_id`)
+    REFERENCES `mydb`.`Games` (`game_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -617,15 +590,15 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`duels`
+-- Table `mydb`.`Duels`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`duels` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Duels` (
   `game_id` INT UNSIGNED NOT NULL,
   `max_participants` INT NULL DEFAULT NULL,
   PRIMARY KEY (`game_id`),
   CONSTRAINT `PKFK_DUELS_GAMEID`
     FOREIGN KEY (`game_id`)
-    REFERENCES `mydb`.`games` (`game_id`)
+    REFERENCES `mydb`.`Games` (`game_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -634,9 +607,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`friendships`
+-- Table `mydb`.`Friendships`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`friendships` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Friendships` (
   `user_id_a` INT UNSIGNED NOT NULL,
   `user_id_b` INT UNSIGNED NOT NULL,
   `status` VARCHAR(45) NOT NULL,
@@ -646,11 +619,11 @@ CREATE TABLE IF NOT EXISTS `mydb`.`friendships` (
   INDEX `fk_friendship_user_b_idx` (`user_id_b` ASC) VISIBLE,
   CONSTRAINT `PKFK_FRIENDSHIP_USERIDA`
     FOREIGN KEY (`user_id_a`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE,
   CONSTRAINT `PKFK_FRIENDSHIP_USERIDB`
     FOREIGN KEY (`user_id_b`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
@@ -658,9 +631,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`hashtags`
+-- Table `mydb`.`Hashtags`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`hashtags` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Hashtags` (
   `hashtag_id` INT UNSIGNED NOT NULL,
   `tag_text` VARCHAR(100) NOT NULL,
   `created_at` DATETIME NOT NULL,
@@ -672,15 +645,15 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`images`
+-- Table `mydb`.`Images`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`images` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Images` (
   `multimedia_id` INT UNSIGNED NOT NULL,
   `alt_text` VARCHAR(255) NULL DEFAULT NULL,
   PRIMARY KEY (`multimedia_id`),
   CONSTRAINT `PKFK_IMAGE_MULTIMEDIAID`
     FOREIGN KEY (`multimedia_id`)
-    REFERENCES `mydb`.`multimedia` (`multimedia_id`)
+    REFERENCES `mydb`.`Multimedia` (`multimedia_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -689,9 +662,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`pvpgames`
+-- Table `mydb`.`PvpGames`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`pvpgames` (
+CREATE TABLE IF NOT EXISTS `mydb`.`PvpGames` (
   `pvp_game_id` INT UNSIGNED NOT NULL,
   `invite_id` INT UNSIGNED NULL DEFAULT NULL,
   `type` VARCHAR(45) NOT NULL,
@@ -700,7 +673,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`pvpgames` (
   INDEX `fk_pvpgame_invite_idx` (`invite_id` ASC) VISIBLE,
   CONSTRAINT `FK_PVPGAME_INVITEID`
     FOREIGN KEY (`invite_id`)
-    REFERENCES `mydb`.`invites` (`invite_id`)
+    REFERENCES `mydb`.`Invites` (`invite_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -709,9 +682,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`invites`
+-- Table `mydb`.`Invites`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`invites` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Invites` (
   `invite_id` INT UNSIGNED NOT NULL,
   `sender_id` INT UNSIGNED NOT NULL,
   `receiver_id` INT UNSIGNED NOT NULL,
@@ -724,17 +697,17 @@ CREATE TABLE IF NOT EXISTS `mydb`.`invites` (
   INDEX `fk_invite_game_idx` (`game_id` ASC) VISIBLE,
   CONSTRAINT `FK_INVITE_PVPGAMEID`
     FOREIGN KEY (`game_id`)
-    REFERENCES `mydb`.`pvpgames` (`pvp_game_id`)
+    REFERENCES `mydb`.`PvpGames` (`pvp_game_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `FK_INVITE_RECEIVERID`
     FOREIGN KEY (`receiver_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_INVITE_SENDERID`
     FOREIGN KEY (`sender_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -743,9 +716,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`likes`
+-- Table `mydb`.`Likes`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`likes` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Likes` (
   `user_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
   `created_at` DATETIME NOT NULL,
@@ -753,12 +726,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`likes` (
   INDEX `fk_likes_recipe_idx` (`recipe_id` ASC) VISIBLE,
   CONSTRAINT `PKFK_LIKES_RECIPEID`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `PKFK_LIKES_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -767,9 +740,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`logins`
+-- Table `mydb`.`Logins`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`logins` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Logins` (
   `login_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
   `account_id` INT UNSIGNED NOT NULL,
@@ -779,7 +752,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`logins` (
   INDEX `fk_login_account_idx` (`account_id` ASC, `user_id` ASC) VISIBLE,
   CONSTRAINT `FK_LOGIN_ACCOUNTID_USERID`
     FOREIGN KEY (`account_id` , `user_id`)
-    REFERENCES `mydb`.`accounts` (`account_id` , `user_id`)
+    REFERENCES `mydb`.`Accounts` (`account_id` , `user_id`)
     ON DELETE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
@@ -787,9 +760,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`notificationtypes`
+-- Table `mydb`.`NotificationTypes`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`notificationtypes` (
+CREATE TABLE IF NOT EXISTS `mydb`.`NotificationTypes` (
   `notification_type_id` INT UNSIGNED NOT NULL,
   `type_name` VARCHAR(45) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
@@ -801,9 +774,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`notifications`
+-- Table `mydb`.`Notifications`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`notifications` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Notifications` (
   `notification_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
   `notification_type_id` INT UNSIGNED NOT NULL,
@@ -814,12 +787,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`notifications` (
   INDEX `fk_notif_type_idx` (`notification_type_id` ASC) VISIBLE,
   CONSTRAINT `FK_NOTIFICATION_TYPEID`
     FOREIGN KEY (`notification_type_id`)
-    REFERENCES `mydb`.`notificationtypes` (`notification_type_id`)
+    REFERENCES `mydb`.`NotificationTypes` (`notification_type_id`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE,
   CONSTRAINT `FK_NOTIFICATION_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -828,21 +801,21 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`recipehashtags`
+-- Table `mydb`.`RecipeHashtags`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`recipehashtags` (
+CREATE TABLE IF NOT EXISTS `mydb`.`RecipeHashtags` (
   `recipe_id` INT UNSIGNED NOT NULL,
   `hashtag_id` INT UNSIGNED NOT NULL,
   PRIMARY KEY (`recipe_id`, `hashtag_id`),
   INDEX `fk_recipetag_hashtag_idx` (`hashtag_id` ASC) VISIBLE,
   CONSTRAINT `FK_RECIPETAG_HASHTAGID`
     FOREIGN KEY (`hashtag_id`)
-    REFERENCES `mydb`.`hashtags` (`hashtag_id`)
+    REFERENCES `mydb`.`Hashtags` (`hashtag_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_RECIPETAG_RECIPEID`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -851,9 +824,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`recipeingredients`
+-- Table `mydb`.`RecipeIngredients`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`recipeingredients` (
+CREATE TABLE IF NOT EXISTS `mydb`.`RecipeIngredients` (
   `ingredient_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
   `quantity` DECIMAL(10,3) NULL DEFAULT NULL,
@@ -862,12 +835,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`recipeingredients` (
   INDEX `fk_recipe_component_recipe_idx` (`recipe_id` ASC) VISIBLE,
   CONSTRAINT `FK_RECIPE_COMPONENT_INGREDIENTS`
     FOREIGN KEY (`ingredient_id`)
-    REFERENCES `mydb`.`ingredients` (`ingredient_id`)
+    REFERENCES `mydb`.`Ingredients` (`ingredient_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_RECIPE_COMPONENT_RECIPE`
     FOREIGN KEY (`recipe_id`)
-    REFERENCES `mydb`.`recipes` (`recipe_id`)
+    REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -876,9 +849,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`roles`
+-- Table `mydb`.`Roles`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`roles` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Roles` (
   `role_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
@@ -891,9 +864,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`rolepermissions`
+-- Table `mydb`.`RolePermissions`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`rolepermissions` (
+CREATE TABLE IF NOT EXISTS `mydb`.`RolePermissions` (
   `role_id` INT UNSIGNED NOT NULL,
   `action_id` INT UNSIGNED NOT NULL,
   `is_enabled` TINYINT(1) NOT NULL DEFAULT '1',
@@ -902,12 +875,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`rolepermissions` (
   INDEX `fk_roleperm_action_idx` (`action_id` ASC) VISIBLE,
   CONSTRAINT `FK_ROLEPERM_ACTIONID`
     FOREIGN KEY (`action_id`)
-    REFERENCES `mydb`.`actions` (`action_id`)
+    REFERENCES `mydb`.`Actions` (`action_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_ROLEPERM_ROLEID`
     FOREIGN KEY (`role_id`)
-    REFERENCES `mydb`.`roles` (`role_id`)
+    REFERENCES `mydb`.`Roles` (`role_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -916,9 +889,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`userachievements`
+-- Table `mydb`.`UserAchievements`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`userachievements` (
+CREATE TABLE IF NOT EXISTS `mydb`.`UserAchievements` (
   `user_id` INT UNSIGNED NOT NULL,
   `achievement_id` INT UNSIGNED NOT NULL,
   `earned_at` DATETIME NOT NULL,
@@ -926,12 +899,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`userachievements` (
   INDEX `fk_userachievement_achievement_idx` (`achievement_id` ASC) VISIBLE,
   CONSTRAINT `FK_USERACHIEVEMENT_ACHIEVEMENTID`
     FOREIGN KEY (`achievement_id`)
-    REFERENCES `mydb`.`achievements` (`achievement_id`)
+    REFERENCES `mydb`.`Achievements` (`achievement_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_USERACHIEVEMENT_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -940,9 +913,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`userroles`
+-- Table `mydb`.`UserRoles`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`userroles` (
+CREATE TABLE IF NOT EXISTS `mydb`.`UserRoles` (
   `user_id` INT UNSIGNED NOT NULL,
   `role_id` INT UNSIGNED NOT NULL,
   `granted_at` DATETIME NOT NULL,
@@ -952,17 +925,17 @@ CREATE TABLE IF NOT EXISTS `mydb`.`userroles` (
   INDEX `fk_userrole_granted_by_idx` (`granted_by` ASC) VISIBLE,
   CONSTRAINT `FK_USERROLE_GRANTED_BY`
     FOREIGN KEY (`granted_by`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE,
   CONSTRAINT `FK_USERROLE_ROLEID`
     FOREIGN KEY (`role_id`)
-    REFERENCES `mydb`.`roles` (`role_id`)
+    REFERENCES `mydb`.`Roles` (`role_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_USERROLE_USERID`
     FOREIGN KEY (`user_id`)
-    REFERENCES `mydb`.`users` (`user_id`)
+    REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -971,15 +944,15 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`videos`
+-- Table `mydb`.`Videos`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`videos` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Videos` (
   `multimedia_id` INT UNSIGNED NOT NULL,
   `thumbnail_url` VARCHAR(500) NULL DEFAULT NULL,
   PRIMARY KEY (`multimedia_id`),
   CONSTRAINT `PKFK_VIDEO_MULTIMEDIAID`
     FOREIGN KEY (`multimedia_id`)
-    REFERENCES `mydb`.`multimedia` (`multimedia_id`)
+    REFERENCES `mydb`.`Multimedia` (`multimedia_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB
@@ -988,9 +961,9 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`votes`
+-- Table `mydb`.`Votes`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `mydb`.`votes` (
+CREATE TABLE IF NOT EXISTS `mydb`.`Votes` (
   `participant_id` INT UNSIGNED NOT NULL,
   `submission_id` INT UNSIGNED NOT NULL,
   `value` TINYINT NOT NULL DEFAULT '1',
@@ -999,12 +972,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`votes` (
   INDEX `fk_vote_submission_idx` (`submission_id` ASC) VISIBLE,
   CONSTRAINT `FK_VOTE_PARTICIPANTID`
     FOREIGN KEY (`participant_id`)
-    REFERENCES `mydb`.`participants` (`participant_id`)
+    REFERENCES `mydb`.`Participants` (`participant_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `FK_VOTE_SUBMISSIONID`
     FOREIGN KEY (`submission_id`)
-    REFERENCES `mydb`.`submissions` (`submission_id`)
+    REFERENCES `mydb`.`Submissions` (`submission_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB

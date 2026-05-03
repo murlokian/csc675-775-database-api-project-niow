@@ -100,4 +100,3 @@ Patricia Ann Payumo
 Boshra Alzindeni
 - Fixed normalization formatting
 - Normalized many more tables
-

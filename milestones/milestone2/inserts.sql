@@ -31,7 +31,7 @@ INSERT INTO `mydb`.`HashTags` (`hashtag_id`, `tag_text`, `created_at`) VALUES
 -- -----------------------------------------------------
 -- Cuisine (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Cuisine` (`cuisine_id`, `name`, `description`, `region`) VALUES
+INSERT INTO `mydb`.`Cuisines` (`cuisine_id`, `name`, `description`, `region`) VALUES
 (1, 'Italian',       'Classic Italian cooking rooted in fresh, simple ingredients',        'Southern Europe'),
 (2, 'Mexican',       'Bold and vibrant flavors using chilies, corn, and spices',           'North America'),
 (3, 'Japanese',      'Precise and delicate cuisine emphasizing umami and seasonality',     'East Asia'),
@@ -44,7 +44,7 @@ INSERT INTO `mydb`.`Cuisine` (`cuisine_id`, `name`, `description`, `region`) VAL
 -- -----------------------------------------------------
 -- Course (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Course` (`course_id`, `name`, `description`, `typical_order`) VALUES
+INSERT INTO `mydb`.`Courses` (`course_id`, `name`, `description`, `typical_order`) VALUES
 (1, 'Appetizer',   'Small dishes served before the main meal to stimulate appetite',   1),
 (2, 'Soup',        'Hot or cold liquid-based dishes typically served early in a meal', 2),
 (3, 'Salad',       'Fresh vegetable or grain-based dishes served cold or at room temp', 3),
@@ -56,7 +56,7 @@ INSERT INTO `mydb`.`Course` (`course_id`, `name`, `description`, `typical_order`
 -- -----------------------------------------------------
 -- Diet (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Diet` (`diet_id`, `name`, `description`, `restrictions`) VALUES
+INSERT INTO `mydb`.`Diets` (`diet_id`, `name`, `description`, `restrictions`) VALUES
 (1, 'Vegan',       'Excludes all animal products including dairy and eggs',          'No meat, poultry, seafood, dairy, or eggs'),
 (2, 'Vegetarian',  'Excludes meat and seafood but may include dairy and eggs',       'No meat, poultry, or seafood'),
 (3, 'Gluten-Free', 'Excludes gluten-containing grains for medical or dietary needs', 'No wheat, barley, rye, or gluten-containing ingredients'),
@@ -158,9 +158,9 @@ INSERT INTO `mydb`.`Accounts` (`account_id`, `user_id`, `created_at`) VALUES
 (6, 6, '2024-01-01 00:01:00');
 
 -- -----------------------------------------------------
--- Admin (FK: Users)
+-- Admins (FK: Users)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Admin` (`user_id`, `granted_at`, `granted_by`) VALUES
+INSERT INTO `mydb`.`Admins` (`user_id`, `granted_at`, `granted_by`) VALUES
 (6, '2024-01-01 00:00:00', NULL);
 
 -- -----------------------------------------------------
@@ -282,9 +282,9 @@ INSERT INTO `mydb`.`CollectedRecipes` (`collection_id`, `recipe_id`, `added_at`)
 (4, 5, '2024-03-08 13:00:00');
 
 -- -----------------------------------------------------
--- RecipeHashTags (FK: Recipes, HashTags)
+-- RecipeHashtags (FK: Recipes, HashTags)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`RecipeHashTags` (`recipe_id`, `hashtag_id`) VALUES
+INSERT INTO `mydb`.`RecipeHashtags` (`recipe_id`, `hashtag_id`) VALUES
 (1, 1),
 (2, 6),
 (3, 2),
@@ -352,16 +352,16 @@ INSERT INTO `mydb`.`Challenges` (`game_id`, `begin_at`, `end_at`, `target_condit
 (2, '2024-03-10 00:00:00', '2024-03-17 23:59:59', 'Cook a vegan recipe each day', 7, 4);
 
 -- -----------------------------------------------------
--- Invites (FK: Users) — game_id back-filled after PVPGames
+-- Invites (FK: Users) — game_id back-filled after PvpGames
 -- -----------------------------------------------------
 INSERT INTO `mydb`.`Invites` (`invite_id`, `sender_id`, `receiver_id`, `game_id`, `status`, `created_at`) VALUES
 (1, 2, 4, NULL, 'accepted', '2024-03-12 09:00:00'),
 (2, 1, 3, NULL, 'pending',  '2024-03-20 10:00:00');
 
 -- -----------------------------------------------------
--- PVPGames (FK: Invites)
+-- PvpGames (FK: Invites)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`PVPGames` (`pvp_game_id`, `invite_id`, `type`, `created_at`) VALUES
+INSERT INTO `mydb`.`PvpGames` (`pvp_game_id`, `invite_id`, `type`, `created_at`) VALUES
 (1, 1, 'duel',    '2024-03-12 10:00:00'),
 (2, 2, 'cookoff', '2024-03-20 11:00:00');
 
@@ -420,7 +420,7 @@ INSERT INTO `mydb`.`UserAchievements` (`user_id`, `achievement_id`, `earned_at`)
 -- -----------------------------------------------------
 -- CookLog (FK: Users, Recipes, Multimedia)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`CookLog` (`account_id`, `recipe_id`, `multimedia_id`, `first_cooked_at`, `last_cooked_at`, `cook_count`) VALUES
+INSERT INTO `mydb`.`CookLogs` (`account_id`, `recipe_id`, `multimedia_id`, `first_cooked_at`, `last_cooked_at`, `cook_count`) VALUES
 (1, 1, NULL, '2024-02-01 18:00:00', '2024-03-15 19:00:00', 5),
 (2, 2, 7,    '2024-02-10 18:00:00', '2024-03-20 19:00:00', 3),
 (3, 3, NULL, '2024-02-15 18:00:00', '2024-03-25 19:00:00', 4),
@@ -456,11 +456,11 @@ INSERT INTO `mydb`.`RolePermissions` (`role_id`, `action_id`, `is_enabled`, `cre
 (3, 6, 1, '2024-01-01 00:00:00');
 
 -- -----------------------------------------------------
--- AuditLog (FK: Users, Actions)
+-- AuditLogs (FK: Users, Actions)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`AuditLog` (`audit_id`, `user_id`, `action_id`, `event_type`, `payload`, `ip_address`, `created_at`) VALUES
+INSERT INTO `mydb`.`AuditLogs` (`audit_id`, `user_id`, `action_id`, `event_type`, `payload`, `ip_address`, `created_at`) VALUES
 (1, 1, 1, 'recipe.created',  '{"recipe_id": 1, "title": "Spaghetti Carbonara"}', '192.168.1.1', '2024-02-01 10:00:00'),
 (2, 2, 1, 'recipe.created',  '{"recipe_id": 2, "title": "Chicken Tikka Masala"}','192.168.1.2', '2024-02-02 11:00:00'),
 (3, 6, 4, 'user.banned',     '{"target_user_id": 4}',                            '192.168.1.6', '2024-02-10 09:00:00'),
 (4, 3, 1, 'recipe.created',  '{"recipe_id": 3, "title": "Vegan Buddha Bowl"}',   '192.168.1.3', '2024-02-03 12:00:00'),
-(5, 6, 2, 'recipe.deleted',  '{"recipe_id": 7}',                                 '192.168.1.6', '2024-04-01 10:00:00');              'No pork, shellfish, or mixing of meat and dairy');
+(5, 6, 2, 'recipe.deleted',  '{"recipe_id": 7}',                                 '192.168.1.6', '2024-04-01 10:00:00');
