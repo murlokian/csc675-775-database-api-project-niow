@@ -21,14 +21,20 @@ class Base:
         # check if PK is in dictionary and NOTNULL --> UPDATE if so
 
         pk = self.primary_key()
+        #
+        # if pk in self.__dict__ and self.__dict__[pk] is not None:
+        #     print("I am updating......")
+        #
+        # else:
+        #     print("I am inserting......")
+        #
+        # pass
 
-        if pk in self.__dict__ and self.__dict__[pk] is not None:
-            print("I am updating......")
-
+        if pk and getattr(self, pk, None) is not None:
+            return self._update()
         else:
-            print("I am inserting......")
+            return self._insert()
 
-        pass
 
     def _insert(self):
         """Insert the current instance into the database.
@@ -44,8 +50,19 @@ class Base:
         table = self.table_descriptor()
         # need to extract keys from the columns (EXCEPT no PKS!!)
         columns = self.columns()
-        attributes = [attr for name, column in columns.items() if not column.is_primary_key()]
+        pk = self.primary_key()
+        attributes = []
+        values = []
+        # attributes = [attr for name, column in columns.items() if not column.is_primary_key()]
         # convert attribute array into one string where they are delimited by a comma
+
+        for name, column in columns.items():
+            if name == pk and getattr(self, name, None) is not None:
+                continue
+
+            attributes.append(name)
+            values.append(getattr(self, name, None))
+
         fields = ", ".join(attributes)
         # passes all attributes into the dictionary and values is updated with appending each returned value to `values` array
         values = [self.__dict__[attr] for attr in attributes]
@@ -53,14 +70,31 @@ class Base:
         # COMPILE TIME: self.__dict__[attr] returns Column class
         # RUN TIME: self.__dict__[attr] returns value assigned to attr
 
-        placeholders = ",".join["%s"] * len(attributes)
+        placeholders = ", ".join(["%s"] * len(attributes))
 
         query = f"INSERT INTO {table} ({fields} VALUES ({placeholders}))"
 
+        connection, cursor =  MySQL.instance()
 
-        pass
+        try:
+            cursor.execute(query, values)
+            connection.commit()
 
-    @classmethod
+            if pk and getattr(self, pk, None) is not None:
+                setattr(self, pk, cursor.lastrowid)
+
+                return self
+
+        except Exception as e:
+            connection.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            connection.close()
+        # pass
+
+    # @classmethod
     def _update(self):
         """Update the current instance in the database.
 
@@ -70,11 +104,39 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation, even if an error occurs.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+
+        table = self.table_descriptor()
+        columns = self.columns()
+        pk = self.primary_key()
+
+        attributes = [name for name in columns if name != pk]
+
+        set_clause = ", ".join([f"{attr} = %s" for attr in attributes])
+        values = [getattr(self, attr, None) for attr in attributes]
+        values.append(getattr(self, pk))
+
+        query = f"UPDATE {table} SET {set_clause} WHERE {pk} = %s"
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(query, values)
+            connection.commit()
+            return self
+
+        except Exception as e:
+            connection.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            connection.close()
+
+        # pass
 
 
     @classmethod
-    def get(cls, id):
+    def get(cls, record_id): #id shadows built-in name 'id'
         """Retrieve a record from the database by its ID.
 
         TODO:
@@ -96,9 +158,10 @@ class Base:
 
         try:
             # exec the query and get any results
-            cursor.execute(query, (id,))
+            cursor.execute(query, (record_id,))
             result = cursor.fetchone()
-            return cls(**result)
+            return cls(**result) if result else None
+
         except Exception as e:
             # handle errors and any rollbacks needed to perform
             raise e
@@ -106,15 +169,13 @@ class Base:
         finally:
             # close connection/components to avoid memory leaks (IMPORTANT !!!!)
             # because we're calling this try/fetch for EVERY method, create a function to handle this and call this
-            connection.close()
             cursor.close() #
-
-
+            connection.close()
 
 
 
     @classmethod
-    def delete(cls, id):
+    def delete(cls, record_id): #id shadows built-in name 'id'
         """Delete a record from the database by its ID.
 
         TODO:
@@ -123,7 +184,28 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+
+        table = cls.table_descriptor()
+        pk = cls.primary_key()
+
+        query = f"DELETE FROM {table} WHERE {pk} = %s"
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(query, (record_id,))
+            connection.commit()
+            return cursor.rowcount
+
+        except Exception as e:
+            connection.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            connection.close()
+
+        # pass
 
     @classmethod
     def all(cls):
@@ -135,7 +217,24 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Return the results as instances of the model.
         """
-        pass
+
+        table = cls.table_descriptor()
+
+        query = f"SELECT * FROM {table}"
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(query)
+            result = cursor.fetchall()
+            return [cls(**row) for row in result]
+
+        finally:
+            cursor.close()
+            connection.close()
+
+        # pass
+
 
     @classmethod
     def query(cls, **filters):
@@ -147,7 +246,26 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Return the results as instances of the model.
         """
-        pass
+
+        table = cls.table_descriptor()
+        where_clause = cls.where(**filters)
+        values = tuple(filters.values())
+
+        query = f"SELECT * FROM {table} {where_clause}"
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(query, values)
+            results = cursor.fetchall()
+            return [cls(**row) for row in results]
+
+        finally:
+            cursor.close()
+            connection.close()
+
+        # pass
+
 
     @classmethod
     def create(cls):
@@ -159,7 +277,25 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+
+        query = cls.create_schema()
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(query)
+            connection.commit()
+
+        except Exception as e:
+            connection.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            connection.close()
+
+        # pass
+
 
     @classmethod
     def create_schema(cls):
@@ -171,7 +307,20 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+
+        table = cls.table_descriptor()
+        column_definitions=[]
+
+        for name, column in cls.columns().items():
+            column_definitions.append(
+                f"{name} {column.to_sql()} {column.get_constraints()}" .strip()
+            )
+
+        columns_sql = ", ".join(column_definitions)
+        return f"CREATE TABLE IF NOT EXISTS {table} ({columns_sql})"
+
+        # pass
+
 
     @classmethod
     def join(cls, models):
@@ -183,7 +332,9 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Return the joined results.
         """
-        pass
+
+        raise NotImplementedError("join isn't implemented, use relationships")
+        # pass
 
     @classmethod
     def where(cls, **conditions):
@@ -194,7 +345,15 @@ class Base:
             - Build the WHERE clause dynamically based on the given conditions (e.g., `WHERE column = value`).
             - Return the generated WHERE condition string.
         """
-        pass
+
+        if not conditions:
+            return ""
+
+        clauses = [f"{column} = %s"for column in conditions.keys()]
+
+        return "WHERE " + " AND ".join(clauses)
+
+        # pass
 
     @classmethod
     def having(cls, **conditions):
@@ -205,7 +364,14 @@ class Base:
             - Construct the HAVING clause dynamically (useful when performing aggregate functions).
             - Return the generated HAVING condition string.
         """
-        pass
+
+        if not conditions:
+            return ""
+
+        clauses = [f"{column} = %s"for column in conditions.keys()]
+        return "HAVING " + " AND ".join(clauses)
+
+        # pass
 
     @classmethod
     def group_by(cls, *columns):
@@ -216,7 +382,12 @@ class Base:
             - Construct the GROUP BY clause dynamically based on the provided columns (e.g., `GROUP BY column1, column2`).
             - Return the generated GROUP BY condition string.
         """
-        pass
+
+        if not columns:
+            return ""
+
+        return "GROUP BY " + " AND ".join(columns)
+        # pass
 
     @classmethod
     def table_descriptor(cls):
@@ -240,8 +411,8 @@ class Base:
         :return: the primary key attribute name, not the value.
                  for example student_id = 1, will return student_id, not the value 1
         """
-        column = cls.columns()
-        for name, column in column.items():
+        columns = cls.columns()
+        for name, column in columns.items():
             if column.is_primary_key():
                 return name
         return None
