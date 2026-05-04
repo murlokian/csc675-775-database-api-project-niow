@@ -17,6 +17,8 @@ USE `mydb` ;
 -- -----------------------------------------------------
 -- Table `mydb`.`Users`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Users`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Users` (
   `user_id` INT UNSIGNED NOT NULL,
   `username` VARCHAR(45) NULL DEFAULT NULL,
@@ -38,6 +40,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Accounts`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Accounts`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Accounts` (
   `account_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
@@ -56,6 +60,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Achievements`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Achievements`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Achievements` (
   `achievement_id` INT UNSIGNED NOT NULL,
   `code` VARCHAR(100) NOT NULL,
@@ -72,6 +78,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Actions`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Actions`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Actions` (
   `action_id` INT UNSIGNED NOT NULL,
   `code` VARCHAR(100) NOT NULL,
@@ -87,6 +95,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Admins`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Admins`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Admins` (
   `user_id` INT UNSIGNED NOT NULL,
   `granted_at` DATETIME NULL DEFAULT NULL,
@@ -111,6 +121,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Allergens`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Allergens`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Allergens` (
   `allergen_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
@@ -125,6 +137,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Ingredients`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Ingredients`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Ingredients` (
   `ingredient_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
@@ -139,6 +153,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`AllergenComponents`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`AllergenComponents`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`AllergenComponents` (
   `ingredient_id` INT UNSIGNED NOT NULL,
   `allergen_id` INT UNSIGNED NOT NULL,
@@ -163,6 +179,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`AuditLogs`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`AuditLogs`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`AuditLogs` (
   `audit_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -192,6 +210,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Blocks`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Blocks`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Blocks` (
   `requester_id` INT UNSIGNED NOT NULL,
   `target_id` INT UNSIGNED NOT NULL,
@@ -214,6 +234,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`ScoringRules`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`ScoringRules`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`ScoringRules` (
   `scoring_rule_id` INT UNSIGNED NOT NULL,
   `action_name` VARCHAR(100) NOT NULL,
@@ -231,6 +253,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Cuisines`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Cuisines`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Cuisines` (
   `cuisine_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
@@ -246,6 +270,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Diets`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Diets`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Diets` (
   `diet_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
@@ -261,6 +287,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Courses`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Courses`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Courses` (
   `course_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
@@ -276,6 +304,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Recipes`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Recipes`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Recipes` (
   `recipe_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -321,6 +351,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Games`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Games`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Games` (
   `game_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -344,6 +376,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Challenges`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Challenges`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Challenges` (
   `game_id` INT UNSIGNED NOT NULL,
   `begin_at` DATETIME NULL DEFAULT NULL,
@@ -371,6 +405,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Collections`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Collections`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Collections` (
   `collection_id` INT UNSIGNED NOT NULL,
   `account_id` INT UNSIGNED NOT NULL,
@@ -392,6 +428,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`CollectedRecipes`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`CollectedRecipes`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`CollectedRecipes` (
   `collection_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
@@ -412,11 +450,13 @@ ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
 
 SHOW WARNINGS;
-DROP TABLE IF EXISTS `mydb`.`Comments`;
+
 -- -----------------------------------------------------
 -- Table `mydb`.`Comments`
 -- NOTE: PK has been changed to just comment_id (others commented out)
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Comments`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Comments` (
   `comment_id` INT UNSIGNED NOT NULL,
   `parent_comment_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -451,6 +491,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Participants`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Participants`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Participants` (
   `participant_id` INT UNSIGNED NOT NULL,
   `game_id` INT UNSIGNED NOT NULL,
@@ -477,6 +519,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Submissions`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Submissions`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Submissions` (
   `submission_id` INT UNSIGNED NOT NULL,
   `participant_id` INT UNSIGNED NOT NULL,
@@ -513,6 +557,8 @@ SHOW WARNINGS;
 -- FIXME - not properly normalized for 3NF
 -- also changed mime_type to media_type
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Multimedia`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Multimedia` (
   `multimedia_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -544,6 +590,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`CookLogs`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`CookLogs`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`CookLogs` (
   `account_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
@@ -577,6 +625,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`CookOffs`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`CookOffs`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`CookOffs` (
   `game_id` INT UNSIGNED NOT NULL,
   `rules_text` VARCHAR(1000) NULL DEFAULT NULL,
@@ -595,6 +645,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Duels`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Duels`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Duels` (
   `game_id` INT UNSIGNED NOT NULL,
   `max_participants` INT NULL DEFAULT NULL,
@@ -612,6 +664,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Friendships`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Friendships`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Friendships` (
   `user_id_a` INT UNSIGNED NOT NULL,
   `user_id_b` INT UNSIGNED NOT NULL,
@@ -636,6 +690,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Hashtags`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Hashtags`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Hashtags` (
   `hashtag_id` INT UNSIGNED NOT NULL,
   `tag_text` VARCHAR(100) NOT NULL,
@@ -650,6 +706,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Images`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Images`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Images` (
   `multimedia_id` INT UNSIGNED NOT NULL,
   `alt_text` VARCHAR(255) NULL DEFAULT NULL,
@@ -668,6 +726,8 @@ SHOW WARNINGS;
 -- Table `mydb`.`PvpGames`
 -- FIXME - needs to represent an aggregate for Cookoff and Duel
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`PvpGames`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`PvpGames` (
   `pvp_game_id` INT UNSIGNED NOT NULL,
   `invite_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -688,6 +748,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Invites`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Invites`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Invites` (
   `invite_id` INT UNSIGNED NOT NULL,
   `sender_id` INT UNSIGNED NOT NULL,
@@ -722,6 +784,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Likes`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Likes`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Likes` (
   `user_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
@@ -746,6 +810,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Logins`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Logins`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Logins` (
   `login_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
@@ -766,6 +832,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`NotificationTypes`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`NotificationTypes`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`NotificationTypes` (
   `notification_type_id` INT UNSIGNED NOT NULL,
   `type_name` VARCHAR(45) NOT NULL,
@@ -780,6 +848,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Notifications`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Notifications`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Notifications` (
   `notification_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
@@ -807,6 +877,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`RecipeHashtags`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`RecipeHashtags`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`RecipeHashtags` (
   `recipe_id` INT UNSIGNED NOT NULL,
   `hashtag_id` INT UNSIGNED NOT NULL,
@@ -830,6 +902,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`RecipeIngredients`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`RecipeIngredients`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`RecipeIngredients` (
   `ingredient_id` INT UNSIGNED NOT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
@@ -855,6 +929,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Roles`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Roles`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Roles` (
   `role_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
@@ -870,6 +946,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`RolePermissions`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`RolePermissions`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`RolePermissions` (
   `role_id` INT UNSIGNED NOT NULL,
   `action_id` INT UNSIGNED NOT NULL,
@@ -895,6 +973,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`UserAchievements`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`UserAchievements`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`UserAchievements` (
   `user_id` INT UNSIGNED NOT NULL,
   `achievement_id` INT UNSIGNED NOT NULL,
@@ -919,6 +999,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`UserRoles`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`UserRoles`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`UserRoles` (
   `user_id` INT UNSIGNED NOT NULL,
   `role_id` INT UNSIGNED NOT NULL,
@@ -950,6 +1032,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Videos`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Videos`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Videos` (
   `multimedia_id` INT UNSIGNED NOT NULL,
   `thumbnail_url` VARCHAR(500) NULL DEFAULT NULL,
@@ -967,6 +1051,8 @@ SHOW WARNINGS;
 -- -----------------------------------------------------
 -- Table `mydb`.`Votes`
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `mydb`.`Votes`;
+
 CREATE TABLE IF NOT EXISTS `mydb`.`Votes` (
   `participant_id` INT UNSIGNED NOT NULL,
   `submission_id` INT UNSIGNED NOT NULL,
