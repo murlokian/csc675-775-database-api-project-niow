@@ -34,7 +34,3 @@ class MySQL:
         cursor = connection.cursor(dictionary=True)
 
         return connection, cursor
-
-
-
-
