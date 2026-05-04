@@ -86,7 +86,7 @@ DEFAULT CHARACTER SET = utf8mb3;
 SHOW WARNINGS;
 
 -- -----------------------------------------------------
--- Table `mydb`.`admin`
+-- Table `mydb`.`Admins`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mydb`.`Admins` (
   `user_id` INT UNSIGNED NOT NULL,
@@ -171,7 +171,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`AuditLogs` (
   `event_type` VARCHAR(100) NOT NULL,
   `payload` JSON NULL DEFAULT NULL,
   `ip_address` VARCHAR(45) NULL DEFAULT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL,
   PRIMARY KEY (`audit_id`),
   INDEX `fk_auditlogs_user_idx` (`user_id` ASC) VISIBLE,
   INDEX `fk_auditlogs_action_idx` (`action_id` ASC) VISIBLE,
@@ -424,7 +424,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`Comments` (
   `user_id` INT UNSIGNED NOT NULL,
   `content` VARCHAR(300) NULL DEFAULT NULL,
   `created_at` DATETIME NULL DEFAULT NULL,
-  PRIMARY KEY (`comment_id`),
+  PRIMARY KEY (`comment_id`, `parent_comment_id`, `recipe_id`, `user_id`),
   INDEX `fk_comment_parent_idx` (`parent_comment_id` ASC) VISIBLE,
   INDEX `fk_comment_recipe_idx` (`recipe_id` ASC) VISIBLE,
   INDEX `fk_comment_user_idx` (`user_id` ASC) VISIBLE,
@@ -510,6 +510,8 @@ SHOW WARNINGS;
 
 -- -----------------------------------------------------
 -- Table `mydb`.`Multimedia`
+-- FIXME - not properly normalized for 3NF
+-- also changed mime_type to media_type
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mydb`.`Multimedia` (
   `multimedia_id` INT UNSIGNED NOT NULL,
@@ -533,6 +535,12 @@ CREATE TABLE IF NOT EXISTS `mydb`.`Multimedia` (
     REFERENCES `mydb`.`Submissions` (`submission_id`)
     ON DELETE SET NULL
     ON UPDATE CASCADE)
+    CONSTRAINT `FK_MULTIMEDIA_COOKLOGID`
+    FOREIGN KEY (`cook_log_id`)
+    REFERENCES `mydb`.`Cooklogs` (`cook_log_id`)
+    ON DELETE SET NULL
+    ON UPDATE CASCADE)
+
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
 
@@ -663,11 +671,12 @@ SHOW WARNINGS;
 
 -- -----------------------------------------------------
 -- Table `mydb`.`PvpGames`
+-- FIXME - needs to represent an aggregate for Cookoff and Duel
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mydb`.`PvpGames` (
   `pvp_game_id` INT UNSIGNED NOT NULL,
   `invite_id` INT UNSIGNED NULL DEFAULT NULL,
-  `type` VARCHAR(45) NOT NULL,
+  `type` VARCHAR(45) NOT NULL, -- either Cookoff or Duel
   `created_at` DATETIME NOT NULL,
   PRIMARY KEY (`pvp_game_id`),
   INDEX `fk_pvpgame_invite_idx` (`invite_id` ASC) VISIBLE,
