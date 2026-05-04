@@ -416,3 +416,39 @@ class Base:
             if column.is_primary_key():
                 return name
         return None
+
+    """
+    TODO: (from ORM lecture)
+        - DOUBLE CHECK AND FIX INCONSISTENCIES
+    """
+    @classmethod
+    def resolve_model(cls, model_name):
+        return cls._registry[model_name]  # return Track class
+
+    @classmethod
+    def identity_key(cls, pk_value):
+
+        return (cls.table_descriptor(), pk_value)
+
+    @classmethod
+    def get_identity_instance(cls, pk_value):
+
+        key = cls.identity_key(pk_value)
+
+        return cls._identity_map.get(key)
+
+    @classmethod
+    def add_identity_instance(cls, obj):
+
+        pk = cls.primary_key()
+
+        pk_value = getattr(obj, pk, None)
+
+        if pk_value is None:
+            return obj
+
+        key = cls.identity_key(pk_value)
+
+        cls._identity_map[key] = obj
+
+        return obj
