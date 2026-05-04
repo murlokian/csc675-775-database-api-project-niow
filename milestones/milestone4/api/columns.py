@@ -35,6 +35,6 @@ class Column:
 
     # check if the column has a foreign key constraint.
     def is_foreign_key(self):
-        if self.foreing_key:
+        if self.foreign_key:
             return True
         return False

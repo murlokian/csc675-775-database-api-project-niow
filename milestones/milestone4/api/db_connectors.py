@@ -2,8 +2,6 @@ import mysql.connector
 from dotenv import load_dotenv
 import os
 
-
-
 # Load environment variables from .env file
 load_dotenv()
 
@@ -34,6 +32,7 @@ class MySQL:
         # Return rows as dictionaries (not tuples), which allows key-based access to column values
         # dictionaries are like hash maps
         cursor = connection.cursor(dictionary=True)
+
         return connection, cursor
 
 
