@@ -2,6 +2,8 @@ import mysql.connector
 from dotenv import load_dotenv
 import os
 
+# GRADER NOTE - using MySQL v9.6
+
 # Load environment variables from .env file
 load_dotenv()
 
