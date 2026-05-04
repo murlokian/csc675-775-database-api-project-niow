@@ -299,15 +299,17 @@ class CollectedRecipe(Base):
 class Comment(Base):
     __name__ = "Comments"
 
-    comment_id = Column(Integer, primary_key=True, nullable=False)
+    # PK; comment_id made unique to avoid duplicate ids given comments made by same user_id under the same recipe_id
+    comment_id = Column(Integer, primary_key=True, nullable=False, unique=True)
 
     # PKFKs
-    parent_comment_id = Column(Integer, primary_key=True,
-                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
     recipe_id = Column(Integer, nullable=False, primary_key=True,
                      foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
     user_id = Column(Integer, nullable=False, primary_key=True,
                      foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    # FK
+    parent_comment_id = Column(Integer, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
 
     content = Column(String)
     created_at = Column(datetime)

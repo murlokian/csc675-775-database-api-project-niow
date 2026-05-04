@@ -453,32 +453,35 @@ SHOW WARNINGS;
 
 -- -----------------------------------------------------
 -- Table `mydb`.`Comments`
--- NOTE: PK has been changed to just comment_id (others commented out)
+-- NOTE: removed parent_comment_id from candidate key, can't have nullable PKs
+--       comment_id is now UNIQUE to ensure no duplicate
+--       comment_ids by the same user_id in the same recipe_id
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `mydb`.`Comments`;
 
 CREATE TABLE IF NOT EXISTS `mydb`.`Comments` (
   `comment_id` INT UNSIGNED NOT NULL,
-  `parent_comment_id` INT UNSIGNED NULL DEFAULT NULL,
-  `recipe_id` INT UNSIGNED NULL,
-  `user_id` INT UNSIGNED NULL,
+  `parent_comment_id` INT UNSIGNED DEFAULT NULL,
+  `recipe_id` INT UNSIGNED NOT NULL,
+  `user_id` INT UNSIGNED NOT NULL,
   `content` VARCHAR(300) NULL DEFAULT NULL,
   `created_at` DATETIME NULL DEFAULT NULL,
-  PRIMARY KEY (`comment_id`), -- , `parent_comment_id`, `recipe_id`, `user_id`),
+  PRIMARY KEY (`comment_id`, `recipe_id`, `user_id`), -- , `parent_comment_id`,
+  UNIQUE INDEX `comment_id_UNIQUE` (`comment_id` ASC) VISIBLE,
   INDEX `fk_comment_parent_idx` (`parent_comment_id` ASC) VISIBLE,
   INDEX `fk_comment_recipe_idx` (`recipe_id` ASC) VISIBLE,
   INDEX `fk_comment_user_idx` (`user_id` ASC) VISIBLE,
   CONSTRAINT `FK_COMMENTS_PARENTID`
     FOREIGN KEY (`parent_comment_id`)
-    REFERENCES `mydb`.`Comments` (`comment_id`)
+    REFERENCES `mydb`.`Comments` (`comment_id`) -- , `recipe_id`, `user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `FK_COMMENTS_RECIPEID`
+  CONSTRAINT `PKFK_COMMENTS_RECIPEID`
     FOREIGN KEY (`recipe_id`)
     REFERENCES `mydb`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `FK_COMMENTS_USERID`
+  CONSTRAINT `PKFK_COMMENTS_USERID`
     FOREIGN KEY (`user_id`)
     REFERENCES `mydb`.`Users` (`user_id`)
     ON DELETE CASCADE
