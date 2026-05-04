@@ -5,67 +5,653 @@
 #
 # Models should inherit from the `Base` class, which provides methods for interacting with the database,
 # such as saving records, querying, and deleting.
-#
-# In this file, you will:
-#   - Define your own models, from your database schema in this project, by subclassing the `Base` class.
-#   - Use `Column` objects to define columns and their types (e.g., `Integer`, `String`).
-#   - Add attributes to each model class to represent columns in the corresponding database table.
-#   - Define additional methods in the models as necessary for specific functionality (e.g., custom queries,
-#     business logic, etc.).
-#
-#
-# Students should implement their own models, specifying the columns using `Column` and selecting the appropriate
-# `types` for each column, such as `Integer`, `String`, `Boolean`, etc.
-#
+
+from datetime import datetime
 
 from api.columns import Column
-from api.datatypes import Integer, String, Boolean
+from api.datatypes import (Integer, String, Boolean, Float)
 from api.base import Base
-from datetime import date
-
-# from api.relations import Relation
+# UNCOMMENT WHEN Relations.py IMPLEMENTED
+#from api.relations import Relation
 
 
 class User(Base):
     # match exactly the name of your table (case-sensitive)
-    __name__ = "User"
+    __name__ = "Users"
 
-    # properties they need to match exactly the names of your
-    # attributes in this table
+    # properties they need to match exactly the names of your attributes in this table
+    user_id = Column(Integer, primary_key=True) #INT UNSIGNED NOT NULL
 
-    user_id = Column(Integer, primary_key=True)
-    name = Column(String, nullable=False)
+    username = Column(String, unique=True)
+    email = Column(String, unique=True)
+    password = Column(String)
+
+    profile_image_url = Column(String)
+    display_name = Column(String)
+    first_name = Column(String)
+    last_name = Column(String)
+    created_at = Column(datetime)
+
     def __repr__(self):
-        return f"User(user_id: {self.user_id}, name: {self.name})"
+        return f"User(user_id: {self.user_id}, username: {self.username})"
+
+
+class Account(Base):
+    __name__ = 'Accounts'
+
+    account_id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, primary_key=True, foreign_key=True, on_delete = "CASCADE")
+
+    created_at = Column(datetime)
+
+
+    def __repr__(self):
+        return f"Account(account_id {self.account_id}, user_id {self.user_id})"
+
+class Achievement(Base):
+    __name__ = 'Achievements'
+
+    achievement_id = Column(Integer, primary_key=True, nullable=False)
+
+    name = Column(String, nullable=False)
+    code = Column(String, nullable=False, unique=True)
+    description = Column(String)
+    points = Column(Integer, nullable=False, default=0)
+
+    def __repr__(self):
+        return f"Achievement(achievement_id: {self.achievement_id}, code: {self.code}, description: {self.description}, name: {self.name})"
+
+
+class Action(Base):
+    __name__ = "Actions"
+
+    action_id = Column(Integer, primary_key=True, nullable=False)
+
+    code = Column(String, nullable=False, unique=True)
+    description = Column(String)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Action(action_id: {self.action_id}, code: {self.code})"
+
+
+class Admin(Base):
+    __name__ = "Admins"
+
+    user_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    granted_at = Column(datetime)
+    granted_by = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    def __repr__(self):
+        return f"Admin(user_id: {self.user_id}, granted_by: {self.granted_by})"
+
+
+class Allergen(Base):
+    __name__ = "Allergens"
+
+    allergen_id = Column(Integer, primary_key=True, nullable=False)
+
+    name = Column(String, nullable=False, unique=True)
+    severity = Column(String)
+
+    def __repr__(self):
+        return f"Allergen(allergen_id: {self.allergen_id}, name: {self.name})"
+
+
+class Ingredient(Base):
+    __name__ = "Ingredients"
+
+    ingredient_id = Column(Integer, primary_key=True, nullable=False)
+    name = Column(String, nullable=False, unique=True)
+    canonical_unit = Column(String)
+
+    def __repr__(self):
+        return f"Ingredient(ingredient_id: {self.ingredient_id}, name: {self.name})"
+
+
+class AllergenComponent(Base):
+    __name__ = "AllergenComponents"
+
+    ingredient_id = Column(Integer, primary_key=True, nullable=False,
+                                    foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    allergen_id = Column(Integer, primary_key=True, nullable=False,
+                                  foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    notes = Column(String)
+
+    def __repr__(self):
+        return f"AllergenComponent(ingredient_id: {self.ingredient_id}, allergen_id: {self.allergen_id})"
+
+
+class AuditLog(Base):
+    __name__ = "AuditLogs"
+
+    audit_id = Column(Integer, primary_key=True, nullable=False)
+    user_id = Column(Integer, foreign_key=True,
+                     on_delete="SET NULL", on_update="CASCADE")
+    action_id = Column(Integer, foreign_key=True,
+                       on_delete="SET NULL", on_update="CASCADE")
+
+    event_type = Column(String, nullable=False)
+    payload = Column(String)
+    ip_address = Column(String)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"AuditLog(audit_id: {self.audit_id}, event_type: {self.event_type})"
+
+
+class Block(Base):
+    __name__ = "Blocks"
+
+    requester_id = Column(Integer, primary_key=True, nullable=False,
+                                   foreign_key=True, on_delete="CASCADE")
+    target_id = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE")
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Block(requester_id: {self.requester_id}, target_id: {self.target_id})"
+
+
+class ScoringRule(Base):
+    __name__ = "ScoringRules"
+
+    scoring_rule_id = Column(Integer, primary_key=True, nullable=False)
+
+    action_name = Column(String, nullable=False)
+    game_type = Column(String, nullable=False)
+    points = Column(Integer, nullable=False, default=0)
+    description = Column(String)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"ScoringRule(scoring_rule_id: {self.scoring_rule_id}, points: {self.points})"
+
+
+class Cuisine(Base):
+    __name__ = "Cuisines"
+
+    cuisine_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
+
+    name = Column(String, nullable=False, unique=True)
+    description = Column(String)
+    region = Column(String)
+
+    def __repr__(self):
+        return f"Cuisine(cuisine_id: {self.cuisine_id}, name: {self.name})"
+
+
+class Diet(Base):
+    __name__ = "Diets"
+
+    diet_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
+
+    name = Column(String, nullable=False, unique=True)
+    description = Column(String)
+    restrictions = Column(String, nullable=False)
+
+    def __repr__(self):
+        return f"Diet(diet_id: {self.diet_id}, name: {self.name})"
+
+
+class Course(Base):
+    __name__ = "Courses"
+
+    course_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
+
+    name = Column(String, nullable=False, unique=True)
+    description = Column(String)
+    typical_order = Column(Integer)
+
+    def __repr__(self):
+        return f"Course(course_id: {self.course_id}, name: {self.name})"
+
 
 class Recipe(Base):
-    __name__ = 'Recipe'
-    recipe_id = Column(Integer, primary_key=True)
+    __name__ = "Recipes"
+
+    recipe_id = Column(Integer, primary_key=True, nullable=False)
+
+    # FKs
+    user_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+    cuisine_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+    course_id = Column(Integer, foreign_key=True) # NO ACTION on_delete, on_update
+    diet_id = Column(Integer, foreign_key=True)   # NO ACTION on_delete, on_update
+
+    title = Column(String)
+    description = Column(String)
+    prep_time_minutes = Column(Integer)
+    cook_time_minutes = Column(Integer)
+    serves = Column(Integer)
+    created_at = Column(datetime)
+
+    def __repr__(self):
+        return f"Recipe(recipe_id: {self.recipe_id}, title: {self.title})"
+
+
+class Game(Base):
+    __name__ = "Games"
+
+    game_id = Column(Integer, primary_key=True, nullable=False)
+    recipe_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    name = Column(String)
+    type = Column(String)
+    start_at = Column(datetime)
+    end_at = Column(datetime)
+    created_at = Column(datetime)
+
+    def __repr__(self):
+        return f"Game(game_id: {self.game_id}, name: {self.name})"
+
+
+class Challenge(Base):
+    __name__ = "Challenges"
+
+    # PKFK
+    game_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    begin_at = Column(datetime)
+    end_at = Column(datetime)
+    target_condition = Column(String)
+    target_count = Column(Integer)
+
+    scoring_rule_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    def __repr__(self):
+        return f"Challenge(game_id: {self.game_id}, target_condition: {self.target_condition})"
+
+
+class Collection(Base):
+    __name__ = "Collections"
+
+    collection_id = Column(Integer, primary_key=True, nullable=False)
+
+    account_id = Column(Integer, nullable=False, foreign_key=True,
+                        on_delete="CASCADE", on_update="CASCADE")
+
     name = Column(String, nullable=False)
-    year_released = Column(String, nullable=False)
+    description = Column(String)
+    created_at = Column(datetime, nullable=False)
 
     def __repr__(self):
-        return f"Album(album_id: {self.album_id}, title: {self.title})"
+        return f"Collection(collection_id: {self.collection_id}, name: {self.name})"
 
 
+class CollectedRecipe(Base):
+    __name__ = "CollectedRecipes"
 
-class Track(Base):
-    __name__ = "Track"
+    # PKFKs
+    collection_id = Column(Integer, primary_key=True, nullable=False,
+                                    foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    recipe_id = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
 
-    track_id = Column(Integer, primary_key=True)
-    title = Column(String, nullable=False)
-    album_id = Column(Integer, nullable=False, foreign_key=True)
-    user_id = Column(Integer, nullable=False, foreign_key=True)
-    genre_id = Column(Integer, nullable=False, foreign_key=True)
-
-    album_object = Relation(model_name='Album', foreign_key='album_id', backreference='track', lazy_load=False)
+    added_at = Column(datetime, nullable=False)
 
     def __repr__(self):
-        return f"Track(track_id: {self.track_id}, title: {self.title})"
+        return f"CollectedRecipe(collection_id: {self.collection_id}, recipe_id: {self.recipe_id})"
 
 
+class Comment(Base):
+    __name__ = "Comments"
 
-class Publisher(Base):
-    __name__ = 'Publisher'
-    publisher_id = Column(Integer, primary_key=True) # publisher_id INT PRIMARY KEY
-    name = Column(String, nullable=False) # name VARCHAR(55) NOT NULL
+    comment_id = Column(Integer, primary_key=True, nullable=False)
+
+    # PKFKs
+    parent_comment_id = Column(Integer, primary_key=True,
+                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    recipe_id = Column(Integer, nullable=False, primary_key=True,
+                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    user_id = Column(Integer, nullable=False, primary_key=True,
+                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    content = Column(String)
+    created_at = Column(datetime)
+
+    def __repr__(self):
+        return f"Comment(comment_id: {self.comment_id}, recipe_id: {self.recipe_id})"
+
+
+class Participant(Base):
+    __name__ = "Participants"
+
+    participant_id = Column(Integer, primary_key=True, nullable=False)
+    game_id = Column(Integer, nullable=False, foreign_key=True,
+                     on_delete="CASCADE", on_update="CASCADE")
+    user_id = Column(Integer, nullable=False, foreign_key=True,
+                     on_delete="CASCADE", on_update="CASCADE")
+    joined_at = Column(datetime)
+
+    def __repr__(self):
+        return f"Participant(participant_id: {self.participant_id}, game_id: {self.game_id}, user_id: {self.user_id})"
+
+
+class Submission(Base):
+    __name__ = "Submissions"
+
+    submission_id = Column(Integer, primary_key=True, nullable=False)
+
+    participant_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    game_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    multimedia_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    score = Column(Integer, default=0)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Submission(submission_id: {self.submission_id}, participant_id: {self.participant_id})"
+
+class Multimedia(Base):
+    __name__ = "Multimedia"
+
+    multimedia_id = Column(Integer, primary_key=True, nullable=False)
+
+    # FKs
+    recipe_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+    submission_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+    cook_log_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    file_url = Column(String, nullable=False)
+    media_type = Column(String) # changed from mime_type.... whatever that is
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Multimedia(multimedia_id: {self.multimedia_id}, file_url: {self.file_url})"
+
+
+class CookLog(Base):
+    __name__ = "CookLogs"
+
+    # PKFKs
+    account_id = Column(Integer, primary_key=True, nullable=False,
+                                 foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    recipe_id = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    # FK
+    multimedia_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    first_cooked_at = Column(datetime)
+    last_cooked_at = Column(datetime)
+    cook_count = Column(Integer, nullable=False, default=1)
+
+    def __repr__(self):
+        return f"CookLog(account_id: {self.account_id}, recipe_id: {self.recipe_id})"
+
+
+class CookOff(Base):
+    __name__ = "CookOffs"
+
+    game_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    rules_text = Column(String)
+    min_submissions = Column(Integer)
+
+    def __repr__(self):
+        return f"CookOff(game_id: {self.game_id})"
+
+
+class Duel(Base):
+    __name__ = "Duels"
+
+    game_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    max_participants = Column(Integer)
+
+    def __repr__(self):
+        return f"Duel(game_id: {self.game_id}, max_participants: {self.max_participants})"
+
+
+class Friendship(Base):
+    __name__ = "Friendships"
+
+    # PKFKs
+    user_id_a = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE")
+    user_id_b = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE")
+
+    status = Column(String, nullable=False)
+    created_at = Column(datetime, nullable=False)
+    accepted_at = Column(datetime)
+
+    def __repr__(self):
+        return f"Friendship(user_id_a: {self.user_id_a}, user_id_b: {self.user_id_b}, status: {self.status})"
+
+
+class Hashtag(Base):
+    __name__ = "Hashtags"
+
+    hashtag_id = Column(Integer, primary_key=True, nullable=False)
+
+    tag_text = Column(String, nullable=False, unique=True)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Hashtag(hashtag_id: {self.hashtag_id}, tag_text: {self.tag_text})"
+
+
+class Image(Base):
+    __name__ = "Images"
+
+    # PFKF
+    multimedia_id = Column(Integer, primary_key=True, nullable=False,
+                                    foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    alt_text = Column(String)
+
+    def __repr__(self):
+        return f"Image(multimedia_id: {self.multimedia_id})"
+
+
+class PvpGame(Base):
+    __name__ = "PvpGames"
+
+    pvp_game_id = Column(Integer, primary_key=True, nullable=False)
+
+    invite_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    type = Column(String, nullable=False)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"PvpGame(pvp_game_id: {self.pvp_game_id}, type: {self.type})"
+
+
+class Invite(Base):
+    __name__ = "Invites"
+
+    invite_id = Column(Integer, primary_key=True, nullable=False)
+
+    sender_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    receiver_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    game_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    status = Column(String, nullable=False, default="pending")
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Invite(invite_id: {self.invite_id}, sender_id: {self.sender_id}, receiver_id: {self.receiver_id})"
+
+
+class Like(Base):
+    __name__ = "Likes"
+
+    # PKFKs
+    user_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    recipe_id = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Like(user_id: {self.user_id}, recipe_id: {self.recipe_id})"
+
+
+class Login(Base):
+    __name__ = "Logins"
+
+    login_id = Column(Integer, primary_key=True, nullable=False)
+
+    #PKFKs
+    user_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE")
+    account_id = Column(Integer, primary_key=True, nullable=False,
+                                 foreign_key=True, on_delete="CASCADE")
+
+    logged_in_at = Column(datetime, nullable=False)
+    is_active = Column(Boolean, default=1)
+
+    def __repr__(self):
+        return f"Login(login_id: {self.login_id}, account_id: {self.account_id})"
+
+
+class NotificationType(Base):
+    __name__ = "NotificationTypes"
+
+    notification_type_id = Column(Integer, primary_key=True, nullable=False)
+
+    type_name = Column(String, nullable=False, unique=True)
+    description = Column(String)
+
+    def __repr__(self):
+        return f"NotificationType(notification_type_id: {self.notification_type_id}, type_name: {self.type_name})"
+
+
+class Notification(Base):
+    __name__ = "Notifications"
+
+    notification_id = Column(Integer, primary_key=True, nullable=False)
+
+    user_id = Column(Integer, nullable=False, foreign_key=True,
+                     on_delete="CASCADE", on_update="CASCADE")
+    notification_type_id = Column(Integer, nullable=False,
+                                  foreign_key=True, on_delete="RESTRICT", on_update="CASCADE")
+
+    is_read = Column(Boolean, nullable=False, default=0)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Notification(notification_id: {self.notification_id}, user_id: {self.user_id})"
+
+
+class RecipeHashtag(Base):
+    __name__ = "RecipeHashtags"
+
+    # PKFKs
+    recipe_id = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    hashtag_id = Column(Integer, primary_key=True, nullable=False,
+                                 foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    def __repr__(self):
+        return f"RecipeHashtag(recipe_id: {self.recipe_id}, hashtag_id: {self.hashtag_id})"
+
+
+class RecipeIngredient(Base):
+    __name__ = "RecipeIngredients"
+
+    ingredient_id = Column(Integer, primary_key=True, nullable=False,
+                                    foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    recipe_id = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    quantity = Column(Float)
+    unit = Column(String)
+
+    def __repr__(self):
+        return f"RecipeIngredient(ingredient_id: {self.ingredient_id}, recipe_id: {self.recipe_id})"
+
+
+class Role(Base):
+    __name__ = "Roles"
+
+    role_id = Column(Integer, primary_key=True, nullable=False)
+
+    name = Column(String, nullable=False, unique=True)
+    description = Column(String)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Role(role_id: {self.role_id}, name: {self.name})"
+
+
+class RolePermission(Base):
+    __name__ = "RolePermissions"
+
+    # PKFKs
+    role_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    action_id = Column(Integer, primary_key=True, nullable=False,
+                                foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    is_enabled = Column(Boolean, nullable=False, default=1)
+    created_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"RolePermission(role_id: {self.role_id}, action_id: {self.action_id})"
+
+
+class UserAchievement(Base):
+    __name__ = "UserAchievements"
+
+    # PKFKs
+    user_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    achievement_id = Column(Integer, primary_key=True, nullable=False,
+                                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    earned_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"UserAchievement(user_id: {self.user_id}, achievement_id: {self.achievement_id})"
+
+
+class UserRole(Base):
+    __name__ = "UserRoles"
+
+    # PKFKs
+    user_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    role_id = Column(Integer, primary_key=True, nullable=False,
+                              foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    # (other admin user_id)
+    granted_by = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
+
+    granted_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"UserRole(user_id: {self.user_id}, role_id: {self.role_id})"
+
+
+class Video(Base):
+    __name__ = "Videos"
+
+    multimedia_id = Column(Integer, primary_key=True, nullable=False,
+                                    foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    thumbnail_url = Column(String)
+
+    def __repr__(self):
+        return f"Video(multimedia_id: {self.multimedia_id})"
+
+
+class Vote(Base):
+    __name__ = "Votes"
+
+    participant_id = Column(Integer, primary_key=True, nullable=False,
+                                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+    submission_id = Column(Integer, primary_key=True, nullable=False,
+                                    foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
+
+    value = Column(Integer, nullable=False, default=1)
+    voted_at = Column(datetime, nullable=False)
+
+    def __repr__(self):
+        return f"Vote(participant_id: {self.participant_id}, submission_id: {self.submission_id})"
