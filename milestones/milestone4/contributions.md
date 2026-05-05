@@ -2,15 +2,16 @@
 
 Milo Pesce Ares
 - Went back and fixed schema.sql and inserts.sql
-- Fixed table name mistmatch
-- Set up testing suite
+- Fixed table name mismatch
+- Set up testing environment
+- services.py
+- tests for services.py
 
 Elijah Waterman
 - migrations.py
 - datatypes.py
 
 Rosa Melton
-- domains.py
 - models.py
 - fixing business rules .sql and the doc
 
