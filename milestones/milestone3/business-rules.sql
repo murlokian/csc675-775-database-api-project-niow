@@ -120,8 +120,8 @@ END $$
 
 /* =====================================================================================
    Business Requirement #3: Game Type Structural Enforcement
-   Duels may not exceed their participant cap. CookOffs may not be closed and tallied
-   unless they have at least one Submission.
+   Duels may not exceed their participant cap
+   CookOffs may not be closed and tallied unless they have at least one Submission.
 ===================================================================================== */
 
 DROP TRIGGER IF EXISTS DUEL_PARTICIPANT_LIMIT_INSERT_TRG $$
