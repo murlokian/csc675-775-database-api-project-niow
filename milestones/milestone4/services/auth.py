@@ -1,6 +1,12 @@
 """
 auth.py
-Defines api calls for authentication and login
+=======
+Api calls for authentication and login
+    create_user()
+    login_user()
+    logout_user()
+    get_user()
+    delete_user()
 """
 
 from models.models import User, Login, Account
@@ -190,6 +196,30 @@ def logout_user(login_id: int) -> bool:
     session.save()
 
     return True
+
+
+def get_user(user_id: int) -> User:
+    """
+    Retrieves a user by their primary key.
+
+    Args:
+        user_id: The user's integer ID.
+
+    Returns:
+        The matching User instance.
+
+    Raises:
+        ValueError:  If user_id is missing.
+        RuntimeError: If no user with that ID exists.
+    """
+    if user_id is None:
+        raise ValueError("user_id is required.")
+
+    user = User.get(user_id)
+    if not user:
+        raise RuntimeError(f"No user found with user_id={user_id}.")
+
+    return user
 
 
 def get_user(user_id: int) -> User:
