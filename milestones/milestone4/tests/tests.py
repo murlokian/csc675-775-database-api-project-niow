@@ -1,11 +1,10 @@
 """
 tests.py
 ========
-This is the runner for all tests using the unittest package.
-It defines base connection tests and runs the other tests files in `tests/`
-DONT FORGET TO RUN schema.sql AND inserts.sql TO INTERACT PROPERLY WITH DB
-"""
+This just has a db connection test that checks your db is loaded with schema
 
+DON'T FORGET TO RUN schema.sql AND inserts.sql TO INTERACT PROPERLY WITH DB
+"""
 
 # This file is to perform tests to models such as getting a record, inserting, updating ...
 #
@@ -20,11 +19,9 @@ DONT FORGET TO RUN schema.sql AND inserts.sql TO INTERACT PROPERLY WITH DB
 #
 # Tests do not need to be formal unit tests, but they must be clear, meaningful, and free of errors.
 
-# gets the record with id recipe_id = __ from the table Recipe in the database
-# recipe1 = Recipe.get(Recipe)
-
 import sys
 import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import unittest
 from orm.db_connectors import MySQL
@@ -45,13 +42,3 @@ class TestDatabaseConnection(unittest.TestCase):
 
         cursor.close()
         connection.close()
-
-if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    suite = unittest.TestSuite()
-    suite.addTests(loader.loadTestsFromTestCase(TestDatabaseConnection))
-
-    for module in ["tests.tests_orm", "tests.tests_models", "tests.tests_services"]:
-        suite.addTests(loader.loadTestsFromName(module))
-
-    unittest.TextTestRunner(verbosity=2).run(suite)
