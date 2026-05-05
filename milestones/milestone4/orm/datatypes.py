@@ -90,15 +90,3 @@ class Date:
     # TODO: Implement a method to get the SQL representation of the date type (e.g., "DATE", "TIMESTAMP", "DATETIME"...)
     def to_sql(self):
         pass
-
-class Blob:
-    def __init__(self):
-        self.type = "BLOB"
-
-    # TODO: Implement a method to validate if the BLOB type is appropriately used for binary data storage
-    def validate(self):
-        pass
-
-    # TODO: Implement a method to get the SQL representation of the BLOB type (e.g., "BLOB")
-    def to_sql(self):
-        pass
