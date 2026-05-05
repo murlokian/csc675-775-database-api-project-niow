@@ -11,7 +11,7 @@ SUPPORTED_TYPES = {
 }
 
 class Column:
-    def __init__(self, column_type, primary_key=False, nullable=True, unique=False, foreign_key=None, default=True, on_delete=None, on_update=None, auto_increment=False):
+    def __init__(self, column_type, primary_key=False, nullable=True, unique=False, foreign_key=None, default=None, on_delete=None, on_update=None, auto_increment=False):
         self.type = column_type
         self.primary_key = primary_key
         self.nullable = nullable
@@ -53,7 +53,7 @@ class Column:
     def validate_type(self):
         col_type = self.type
 
-        for python_type in SUPPORTED_TYPES():
+        for python_type in SUPPORTED_TYPES:
             if col_type is python_type or isinstance(col_type, python_type):
                 return True
 
@@ -104,7 +104,7 @@ class Column:
             constraints.append("AUTO_INCREMENT")
 
         # DEFAULT - only emit when caller explicitly passes a value
-        if self.default:
+        if self.default is not None:
             if isinstance(self.default, str):
                 constraints.append(f"DEFAULT '{self.default}'")
             else:
@@ -119,7 +119,7 @@ class Column:
                 ref += f" ON UPDATE {self.on_update}"
             constraints.append(ref)
 
-        return ".".join(constraints)
+        return " ".join(constraints)
 
     # check if the column has a foreign key constraint.
     def is_foreign_key(self):
