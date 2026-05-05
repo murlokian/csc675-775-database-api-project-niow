@@ -8,11 +8,11 @@
 
 from datetime import datetime
 
-from api.columns import Column
-from api.datatypes import (Integer, String, Boolean, Float)
-from api.base import Base
+from orm.columns import Column
+from orm.datatypes import (Integer, String, Boolean, Float)
+from orm.base import Base
 # UNCOMMENT WHEN Relations.py IMPLEMENTED
-#from api.relations import Relation
+#from orm.relations import Relation
 
 
 class User(Base):

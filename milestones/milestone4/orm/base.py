@@ -1,5 +1,5 @@
-from api.db_connectors import MySQL
-from api.columns import Column
+from orm.db_connectors import MySQL
+from orm.columns import Column
 
 class Base:
     def __init__(self, **kwargs):
