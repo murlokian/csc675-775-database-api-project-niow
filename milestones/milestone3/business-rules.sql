@@ -1,394 +1,629 @@
--- Business Rules for CSC 675/775 Database Project: Food Fight - Team Niow ----------------
+/*
+   Food Fight - Milestone 3
+   Business Requirements Implementation
+*/
 
 USE mydb;
 
 DELIMITER $$
 
-/*
- Business Rule 1: User Relationship Integrity
- */
+/* =====================================================================================
+   Business Requirement #1: User Relationship Integrity
+   Users cannot create Friendships or Blocks with themselves.
+   Friendships are undirected, so (A, B) and (B, A) must be stored in one canonical order only.
+===================================================================================== */
 
-CREATE FUNCTION sort_friendship_ids(id_a INT, id_b INT)
-RETURNS JSON
-DETERMINISTIC
+DROP FUNCTION IF EXISTS SMALLER_USER_ID_FN $$
+CREATE FUNCTION SMALLER_USER_ID_FN(userA INT UNSIGNED, userB INT UNSIGNED)
+RETURNS INT UNSIGNED DETERMINISTIC
 BEGIN
-    IF id_a < id_b THEN
-        RETURN JSON_OBJECT('a', id_a, 'b', id_b);
-    ELSE
-        RETURN JSON_OBJECT('a', id_b, 'b', id_a);
-    END IF;
-END$$
+    RETURN LEAST(userA, userB);
+END $$
 
-CREATE TRIGGER before_insert_friendship
-BEFORE INSERT ON Friendship
+DROP FUNCTION IF EXISTS LARGER_USER_ID_FN $$
+CREATE FUNCTION LARGER_USER_ID_FN(userA INT UNSIGNED, userB INT UNSIGNED)
+RETURNS INT UNSIGNED DETERMINISTIC
+BEGIN
+    RETURN GREATEST(userA, userB);
+END $$
+
+DROP TRIGGER IF EXISTS FRIENDSHIP_INTEGRITY_INSERT_TRG $$
+CREATE TRIGGER FRIENDSHIP_INTEGRITY_INSERT_TRG
+BEFORE INSERT ON Friendships
 FOR EACH ROW
 BEGIN
-    DECLARE sorted JSON;
+    DECLARE tmp_user_a INT UNSIGNED;
+    DECLARE tmp_user_b INT UNSIGNED;
 
-    -- Reject self-referencing friendship
     IF NEW.user_id_a = NEW.user_id_b THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'A user cannot form a Friendship with themselves.';
+        -- force failure through NOT NULL constraint
+        SET NEW.user_id_a = NULL;
+    ELSE
+        SET tmp_user_a = SMALLER_USER_ID_FN(NEW.user_id_a, NEW.user_id_b);
+        SET tmp_user_b = LARGER_USER_ID_FN(NEW.user_id_a, NEW.user_id_b);
+        SET NEW.user_id_a = tmp_user_a;
+        SET NEW.user_id_b = tmp_user_b;
     END IF;
+END $$
 
-    -- Normalize ID order using helper function
-    SET sorted = sort_friendship_ids(NEW.user_id_a, NEW.user_id_b);
-    SET NEW.user_id_a = JSON_UNQUOTE(JSON_EXTRACT(sorted, '$.a'));
-    SET NEW.user_id_b = JSON_UNQUOTE(JSON_EXTRACT(sorted, '$.b'));
-END$$
-
-ALTER TABLE Friendship
-ADD CONSTRAINT uq_friendship_pair UNIQUE (user_id_a, user_id_b);
-
-CREATE TRIGGER before_insert_block
-BEFORE INSERT ON Block
+DROP TRIGGER IF EXISTS BLOCK_INTEGRITY_INSERT_TRG $$
+CREATE TRIGGER BLOCK_INTEGRITY_INSERT_TRG
+BEFORE INSERT ON Blocks
 FOR EACH ROW
 BEGIN
     IF NEW.requester_id = NEW.target_id THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'A user cannot block themselves.';
+        -- force failure through NOT NULL constraint
+        SET NEW.requester_id = NULL;
     END IF;
-END$$
+END $$
 
-/*
- Business Rule 2: Recipe Interaction Integrity
- */
+/* =====================================================================================
+   Business Requirement #2: Recipe Interaction Integrity
+   Only one active Like may exist for the same User and Recipe.
+   Removed Likes can be kept historically and should not prevent a future Like.
+   A procedure is called if the same User "re-Likes" the Recipe and the corresponding like_id is updated
+===================================================================================== */
 
-CREATE TRIGGER before_insert_like
-BEFORE INSERT ON `Like`
+ALTER TABLE Likes
+    DROP COLUMN removed_at,
+    ADD COLUMN removed_at DATETIME NULL AFTER created_at $$
+
+DROP TRIGGER IF EXISTS ACTIVE_LIKE_INSERT_TRG $$
+CREATE TRIGGER ACTIVE_LIKE_INSERT_TRG
+BEFORE INSERT ON Likes
 FOR EACH ROW
 BEGIN
-    DECLARE active_like_count INT;
+    DECLARE active_like_exists BOOLEAN DEFAULT FALSE;
 
-    SELECT COUNT(*) INTO active_like_count
-    FROM `Like`
-    WHERE account_id = NEW.account_id
-      AND recipe_id  = NEW.recipe_id
-      AND removed_at IS NULL;
+    SELECT EXISTS(
+        SELECT 1
+        FROM Likes
+        WHERE user_id = NEW.user_id
+          AND recipe_id = NEW.recipe_id
+          AND removed_at IS NULL
+    ) INTO active_like_exists;
 
-    IF active_like_count > 0 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'An active Like already exists for this account and recipe.';
+    IF active_like_exists THEN
+        -- force failure through NOT NULL constraint
+        SET NEW.created_at = NULL;
     END IF;
-END$$
+END $$
 
- 
-/*
- Business Rule 3: Game Type Structural Enforcement
- */
+DROP PROCEDURE IF EXISTS LIKE_RECIPE_PRC $$
 
-CREATE FUNCTION countVotes(p_game_id INT)
-RETURNS INT
-READS SQL DATA
+CREATE PROCEDURE LIKE_RECIPE_PRC(
+    userID INT UNSIGNED,
+    recipeID INT UNSIGNED
+)
 BEGIN
-    DECLARE vote_total INT;
+    DECLARE removed_like_exists BOOLEAN DEFAULT FALSE;
 
-    SELECT COUNT(*) INTO vote_total
-    FROM Vote v
-    JOIN Submission s ON v.submission_id = s.submission_id
-    WHERE s.game_id = p_game_id;
+    SELECT EXISTS(
+        SELECT 1
+        FROM Likes
+        WHERE user_id = userID
+          AND recipe_id = recipeID
+          AND removed_at IS NOT NULL
+    ) INTO removed_like_exists;
 
-    RETURN vote_total;
-END$$
+    IF removed_like_exists THEN
+        UPDATE Likes
+        SET removed_at = NULL,
+            created_at = CURRENT_TIMESTAMP
+        WHERE user_id = userID
+          AND recipe_id = recipeID;
+    ELSE
+        INSERT INTO Likes(user_id, recipe_id, created_at)
+        VALUES(userID, recipeID, CURRENT_TIMESTAMP);
+    END IF;
+END $$
 
- CREATE TRIGGER before_insert_participant
-BEFORE INSERT ON Participant
+/* =====================================================================================
+   Business Requirement #3: Game Type Structural Enforcement
+   Duels may not exceed their participant cap. CookOffs may not be closed and tallied
+   unless they have at least one Submission.
+===================================================================================== */
+
+DROP TRIGGER IF EXISTS DUEL_PARTICIPANT_LIMIT_INSERT_TRG $$
+CREATE TRIGGER DUEL_PARTICIPANT_LIMIT_INSERT_TRG
+BEFORE INSERT ON Participants
 FOR EACH ROW
 BEGIN
-    DECLARE participant_count INT;
-    DECLARE is_duel INT;
+    DECLARE existing_participants INT DEFAULT 0;
+    DECLARE duel_limit INT DEFAULT 2;
+    DECLARE is_duel BOOLEAN DEFAULT FALSE;
 
-    -- Check if this game is a Duel
-    SELECT COUNT(*) INTO is_duel
-    FROM Duel
-    WHERE game_id = NEW.game_id;
+    SELECT EXISTS(
+        SELECT 1 FROM Duels WHERE game_id = NEW.game_id
+    ) INTO is_duel;
 
-    -- Only apply the cap if it is a Duel
-    IF is_duel > 0 THEN
-        SELECT COUNT(*) INTO participant_count
-        FROM Participant
+    IF is_duel THEN
+        SELECT COALESCE(max_participants, 2)
+        INTO duel_limit
+        FROM Duels
         WHERE game_id = NEW.game_id;
 
-        IF participant_count >= 2 THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'A Duel cannot have more than two Participants.';
-        END IF;
-    END IF;
-END$$
- 
-CREATE TRIGGER before_update_game_cookoff
-BEFORE UPDATE ON Game
-FOR EACH ROW
-BEGIN
-    DECLARE is_cookoff INT;
-    DECLARE submission_count INT;
-
-    -- Only run this check if end_at is being set for the first time
-    IF NEW.end_at IS NOT NULL AND OLD.end_at IS NULL THEN
-
-        -- Check if this game is a CookOff
-        SELECT COUNT(*) INTO is_cookoff
-        FROM CookOff
+        SELECT COUNT(*)
+        INTO existing_participants
+        FROM Participants
         WHERE game_id = NEW.game_id;
 
-        IF is_cookoff > 0 THEN
-            SELECT COUNT(*) INTO submission_count
-            FROM Submission
-            WHERE game_id = NEW.game_id;
-
-            IF submission_count = 0 THEN
-                SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'A CookOff cannot close and tally votes without at least one Submission.';
-            END IF;
-
-            -- Even if there are submissions, block vote tallying if countVotes returns 0
-            IF countVotes(NEW.game_id) = 0 THEN
-                SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'A CookOff cannot tally votes — no votes have been cast yet.';
-            END IF;
+        IF existing_participants >= duel_limit THEN
+            -- force failure through NOT NULL constraint
+            SET NEW.game_id = NULL;
         END IF;
-
     END IF;
-END$$
+END $$
 
----------- Rule 3 implementation Goes here
+DROP PROCEDURE IF EXISTS APPLY_GAME_SCORES_PRC $$
+CREATE PROCEDURE APPLY_GAME_SCORES_PRC(gameID INT UNSIGNED)
+BEGIN
+    DECLARE tmp_game_type VARCHAR(100);
+    DECLARE vote_points INT DEFAULT 1;
 
-/*
- Business Rule 4: An Achievement Cannot be Awarded to the Same Account Twice
- */
----------- Rule 4 implementation Goes here
+    SELECT type INTO tmp_game_type
+    FROM Games
+    WHERE game_id = gameID;
 
+    SELECT COALESCE(points, 1)
+    INTO vote_points
+    FROM ScoringRules
+    WHERE action_name = 'VOTE'
+      AND game_type = tmp_game_type
+    LIMIT 1;
 
-/*
- Business Rule 5: A Participant Cannot Vote on Their Own Submission
- */
----------- Rule 5 implementation Goes here
+    UPDATE Submissions s
+    SET s.score = (
+        SELECT COALESCE(SUM(v.value), 0) * vote_points
+        FROM Votes v
+        WHERE v.submission_id = s.submission_id
+    )
+    WHERE s.game_id = gameID;
+END $$
 
+DROP PROCEDURE IF EXISTS COUNT_VOTES_PRC $$
+CREATE PROCEDURE COUNT_VOTES_PRC(gameID INT UNSIGNED)
+BEGIN
+    CALL APPLY_GAME_SCORES_PRC(gameID);
+END $$
 
-/*
- Business Rule 6: A Recipe's Ingredient List Cannot Duplicate Ingredients
- */
----------- Rule 6 implementation Goes here
+DROP TRIGGER IF EXISTS COOKOFF_CLOSE_UPDATE_TRG $$
+CREATE TRIGGER COOKOFF_CLOSE_UPDATE_TRG
+BEFORE UPDATE ON Games
+FOR EACH ROW
+BEGIN
+    DECLARE is_cookoff BOOLEAN DEFAULT FALSE;
+    DECLARE submission_count INT DEFAULT 0;
 
+    SELECT EXISTS(
+        SELECT 1 FROM CookOffs WHERE game_id = NEW.game_id
+    ) INTO is_cookoff;
 
-/*
- Business Rule 7: A Challenge Must Have an End Date Later Than Its Start DAte
- */
-DROP TRIGGER IF EXISTS CHECK_INSERT_CHALLENGE_DATE $$
+    IF is_cookoff AND NEW.end_at IS NOT NULL AND NEW.end_at <= CURRENT_TIMESTAMP THEN
+        SELECT COUNT(*)
+        INTO submission_count
+        FROM Submissions
+        WHERE game_id = NEW.game_id;
 
--- BEFORE INSERT trigger
+        IF submission_count = 0 THEN
+            -- force failure through NOT NULL constraint on PK
+            SET NEW.game_id = NULL;
+        ELSE
+            CALL COUNT_VOTES_PRC(NEW.game_id);
+        END IF;
+    END IF;
+END $$
 
-CREATE TRIGGER CHECK_INSERT_CHALLENGE_DATE
-    BEFORE INSERT ON challenges
-    FOR EACH ROW
-    BEGIN
+/* =====================================================================================
+   Business Requirement #4: An Achievement Cannot Be Awarded to the Same Account Twice
+   The table already has a primary key on (user_id, achievement_id), adding a
+   named UNIQUE constraint makes the rule explicit.
+===================================================================================== */
+
+ALTER TABLE UserAchievements
+    ADD CONSTRAINT USERACHIEVEMENT_USER_ACHIEVEMENT_UNIQUE UNIQUE (user_id, achievement_id) $$
+
+/* =====================================================================================
+   Business Requirement #5: A Participant Cannot Vote on Their Own Submission
+===================================================================================== */
+
+DROP TRIGGER IF EXISTS VOTE_SELF_CHECK_INSERT_TRG $$
+CREATE TRIGGER VOTE_SELF_CHECK_INSERT_TRG
+BEFORE INSERT ON Votes
+FOR EACH ROW
+BEGIN
+    DECLARE submission_owner_id INT UNSIGNED;
+
+    SELECT participant_id
+    INTO submission_owner_id
+    FROM Submissions
+    WHERE submission_id = NEW.submission_id;
+
+    IF submission_owner_id = NEW.participant_id THEN
+        -- force failure through NOT NULL constraint
+        SET NEW.voted_at = NULL;
+    END IF;
+END $$
+
+/* =====================================================================================
+   Business Requirement #6: A Recipe's Ingredient List Cannot Contain Duplicate Ingredients
+   The table already has a primary key on (ingredient_id, recipe_id, adding a named unique
+   constraint makes the rule explicit using the requested order.
+===================================================================================== */
+
+ALTER TABLE RecipeIngredients
+    ADD CONSTRAINT RECIPEINGREDIENT_RECIPE_INGREDIENT_UNIQUE UNIQUE (recipe_id, ingredient_id) $$
+
+/* =====================================================================================
+   Business Requirement #7: A Challenge Must Have an End Date Later Than Its Start Date
+===================================================================================== */
+
+ALTER TABLE Challenges
+    MODIFY COLUMN begin_at DATETIME NOT NULL,
+    MODIFY COLUMN end_at DATETIME NOT NULL,
+    ADD CONSTRAINT CHK_CHALLENGE_DATE_RANGE CHECK (end_at > begin_at) $$
+
+DROP TRIGGER IF EXISTS CHALLENGE_DATE_INSERT_TRG $$
+CREATE TRIGGER CHALLENGE_DATE_INSERT_TRG
+BEFORE INSERT ON Challenges
+FOR EACH ROW
+BEGIN
     IF NEW.end_at <= NEW.begin_at THEN
-        -- force failure by violating NOT NULL constraint
+        -- force failure through NOT NULL constraint
         SET NEW.end_at = NULL;
     END IF;
 END $$
 
--- BEFORE UPDATE trigger
-DROP TRIGGER IF EXISTS CHECK_UPDATE_CHALLENGE_DATE $$
-
-CREATE TRIGGER CHECK_UPDATE_CHALLENGE_DATE
-    BEFORE UPDATE ON challenges
-    FOR EACH ROW
-    BEGIN
-      IF NEW.end_at <= NEW.begin_at THEN
-        -- force failure by violating NOT NULL constraint
+DROP TRIGGER IF EXISTS CHALLENGE_DATE_UPDATE_TRG $$
+CREATE TRIGGER CHALLENGE_DATE_UPDATE_TRG
+BEFORE UPDATE ON Challenges
+FOR EACH ROW
+BEGIN
+    IF NEW.end_at <= NEW.begin_at THEN
+        -- force failure through NOT NULL constraint
         SET NEW.end_at = NULL;
-      END IF;
+    END IF;
 END $$
 
-/*
- Business Rule 8: Deleting a User Must Anonymize Their Recipes Rather than Delete Them
- */
-DROP TRIGGER IF EXISTS ANONYMIZE_USER_BEFORE_DELETE_TRIG $$
+/* =====================================================================================
+   Business Requirement #8: Deleting a User Must Anonymize Their Recipes Rather Than Delete Them
+   The Recipes FK already uses ON DELETE SET NULL, and the trigger performs related cleanup.
+===================================================================================== */
 
-CREATE TRIGGER ANONYMIZE_USER_BEFORE_DELETE_TRIG
-    BEFORE DELETE ON users
-    FOR EACH ROW
-    BEGIN
-        -- Deactivates all login sessions belonging to user to prevent creating orphans.
-        UPDATE logins
-        SET is_active = 0
-        WHERE user_id = OLD.user_id AND is_active = 1;
+DROP TRIGGER IF EXISTS USER_DELETE_CLEANUP_TRG $$
+CREATE TRIGGER USER_DELETE_CLEANUP_TRG
+BEFORE DELETE ON Users
+FOR EACH ROW
+BEGIN
+    DELETE FROM Logins
+    WHERE user_id = OLD.user_id;
 
-        -- Removes all notifications for user
-        DELETE FROM notifications
-        WHERE user_id = OLD.user_id;
+    DELETE FROM Notifications
+    WHERE user_id = OLD.user_id;
+END $$
 
+/* =====================================================================================
+   Business Requirement #9: Monthly Cooking Summary Must Be Computable from CookLog Data
+===================================================================================== */
 
-/*
- Business Rule 9: Monthly Cooking Summary Must Be Computable from CookLog Data
- */
-DROP TABLE IF EXISTS MonthlyCookingSummary;
+DROP TABLE IF EXISTS MonthlyCookingSummary $$
+CREATE TABLE MonthlyCookingSummary (
+    account_id INT UNSIGNED NOT NULL,
+    summary_year SMALLINT NOT NULL,
+    summary_month TINYINT NOT NULL,
+    total_cook_count INT NOT NULL DEFAULT 0,
+    unique_recipes_count INT NOT NULL DEFAULT 0,
+    media_count INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (account_id, summary_year, summary_month),
+    CONSTRAINT FK_MONTHLYCOOKINGSUMMARY_ACCOUNTID
+        FOREIGN KEY (account_id)
+        REFERENCES Users(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) $$
 
-        CREATE TABLE MonthlyCookingSummary(
-            account_id INT UNSIGNED NOT NULL,
-            summary_month DATE NOT NULL
+DROP TRIGGER IF EXISTS COOKLOG_VALIDATION_INSERT_TRG $$
+CREATE TRIGGER COOKLOG_VALIDATION_INSERT_TRG
+BEFORE INSERT ON CookLogs
+FOR EACH ROW
+BEGIN
+    IF NEW.last_cooked_at IS NULL OR NEW.cook_count <= 0 THEN
+        -- force failure through NOT NULL constraint
+        SET NEW.account_id = NULL;
+    END IF;
+END $$
 
-        )
+DROP TRIGGER IF EXISTS COOKLOG_VALIDATION_UPDATE_TRG $$
+CREATE TRIGGER COOKLOG_VALIDATION_UPDATE_TRG
+BEFORE UPDATE ON CookLogs
+FOR EACH ROW
+BEGIN
+    IF NEW.last_cooked_at IS NULL OR NEW.cook_count <= 0 THEN
+        -- force failure through NOT NULL constraint
+        SET NEW.account_id = NULL;
+    END IF;
+END $$
 
+DROP EVENT IF EXISTS MONTHLY_COOKING_SUMMARY_EVENT $$
+CREATE EVENT MONTHLY_COOKING_SUMMARY_EVENT
+ON SCHEDULE EVERY 1 MONTH
+STARTS '2026-06-01 00:00:00'
+COMMENT 'Aggregates previous month CookLog activity by account'
+DO
+BEGIN
+    DECLARE target_start DATE;
+    DECLARE target_end DATE;
 
-/*
- Business Rule 10: Cook-Based Achievement Eligibility Integrity
- */
-----------Rule 10 implementation Goes here
+    SET target_start = DATE_FORMAT(CURRENT_DATE - INTERVAL 1 MONTH, '%Y-%m-01');
+    SET target_end = DATE_FORMAT(CURRENT_DATE, '%Y-%m-01');
 
+    INSERT INTO MonthlyCookingSummary (
+        account_id,
+        summary_year,
+        summary_month,
+        total_cook_count,
+        unique_recipes_count,
+        media_count
+    )
+    SELECT
+        account_id,
+        YEAR(target_start),
+        MONTH(target_start),
+        SUM(cook_count),
+        COUNT(DISTINCT recipe_id),
+        COUNT(multimedia_id)
+    FROM CookLogs
+    WHERE last_cooked_at >= target_start
+      AND last_cooked_at < target_end
+    GROUP BY account_id
+    ON DUPLICATE KEY UPDATE
+        total_cook_count = VALUES(total_cook_count),
+        unique_recipes_count = VALUES(unique_recipes_count),
+        media_count = VALUES(media_count),
+        created_at = CURRENT_TIMESTAMP;
+END $$
 
-/*
- Business Rule 11: Blocked Relationship Interaction Integrity
- */
--- Block check on Likes
-DROP TRIGGER IF EXISTS CHECK_BLOCK_BEFORE_LIKE_TRIG $$
+/* =====================================================================================
+   Business Requirement #10: Cook-Based Achievement Eligibility Integrity
+   Adds the threshold field needed to validate cook-based Achievements.
+===================================================================================== */
 
-CREATE TRIGGER CHECK_BLOCK_BEFORE_LIKE_TRIG
-    BEFORE INSERT ON likes
-    FOR EACH ROW
-    BEGIN
-        DECLARE recipe_owner_id INT UNSIGNED DEFAULT NULL;
-        DECLARE block_exists BOOLEAN DEFAULT FALSE;
+ALTER TABLE Achievements
+    ADD COLUMN cooklog_threshold INT UNSIGNED NULL AFTER points $$
 
-        -- Identifies the user who owns the recipe being liked
-        SELECT user_id
-        INTO recipe_owner_id
-        FROM recipes
-        WHERE recipe_id = NEW.recipe_id;
+DROP TRIGGER IF EXISTS USERACHIEVEMENT_COOKLOG_THRESHOLD_INSERT_TRG $$
+CREATE TRIGGER USERACHIEVEMENT_COOKLOG_THRESHOLD_INSERT_TRG
+BEFORE INSERT ON UserAchievements
+FOR EACH ROW
+BEGIN
+    DECLARE required_cooks INT UNSIGNED DEFAULT NULL;
+    DECLARE actual_cooks INT UNSIGNED DEFAULT 0;
 
-        -- Checks for block in either direction
-        SELECT EXISTS (
-            SELECT 1
-            FROM blocks
-            WHERE (requester_id = NEW.user_id AND target_id = recipe_owner_id)
-                OR (requester_id = recipe_owner_id AND target_id = NEW.user_id)
-        ) INTO block_exists;
+    SELECT cooklog_threshold
+    INTO required_cooks
+    FROM Achievements
+    WHERE achievement_id = NEW.achievement_id;
 
-        IF block_exists THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Interaction not allowed: A block exists between users';
+    IF required_cooks IS NOT NULL THEN
+        SELECT COALESCE(SUM(cook_count), 0)
+        INTO actual_cooks
+        FROM CookLogs
+        WHERE account_id = NEW.user_id;
+
+        IF actual_cooks < required_cooks THEN
+            -- force failure through NOT NULL constraint
+            SET NEW.earned_at = NULL;
         END IF;
+    END IF;
 END $$
 
--- Block check on Comments
-DROP TRIGGER IF EXISTS CHECK_BLOCK_BEFORE_COMMENT_TRIG $$
+/* =====================================================================================
+   Business Requirement #11: Blocked Relationship Interaction Integrity
+===================================================================================== */
 
-CREATE TRIGGER CHECK_BLOCK_BEFORE_COMMENT_TRIG
-    BEFORE INSERT ON comments
-    FOR EACH ROW
-    BEGIN
-        DECLARE recipe_owner_id INT UNSIGNED DEFAULT NULL;
-        DECLARE block_exists BOOLEAN DEFAULT FALSE;
+DROP TRIGGER IF EXISTS BLOCKED_LIKE_INSERT_TRG $$
+CREATE TRIGGER BLOCKED_LIKE_INSERT_TRG
+BEFORE INSERT ON Likes
+FOR EACH ROW
+BEGIN
+    DECLARE owner_id INT UNSIGNED DEFAULT NULL;
+    DECLARE block_exists BOOLEAN DEFAULT FALSE;
 
-        -- Identifies the user who owns the recipe being commented on
-        SELECT user_id
-        INTO recipe_owner_id
-        FROM recipes
-        WHERE recipe_id = NEW.recipe_id;
+    SELECT user_id
+    INTO owner_id
+    FROM Recipes
+    WHERE recipe_id = NEW.recipe_id;
 
-        -- Checks for block in either direction
+    IF owner_id IS NOT NULL THEN
         SELECT EXISTS(
             SELECT 1
-            FROM blocks
-            WHERE (requester_id = NEW.user_id AND target_id = recipe_owner_id)
-                OR (requester_id = recipe_owner_id AND target_id = NEW.user_id)
+            FROM Blocks
+            WHERE (requester_id = NEW.user_id AND target_id = owner_id)
+               OR (requester_id = owner_id AND target_id = NEW.user_id)
         ) INTO block_exists;
 
         IF block_exists THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Interaction not allowed: A block exists between users';
+            -- force failure through NOT NULL constraint
+            SET NEW.created_at = NULL;
         END IF;
+    END IF;
 END $$
 
--- Block check on Votes
-DROP TRIGGER IF EXISTS CHECK_BLOCK_BEFORE_VOTES_TRIG $$
+DROP TRIGGER IF EXISTS BLOCKED_COMMENT_INSERT_TRG $$
+CREATE TRIGGER BLOCKED_COMMENT_INSERT_TRG
+BEFORE INSERT ON Comments
+FOR EACH ROW
+BEGIN
+    DECLARE owner_id INT UNSIGNED DEFAULT NULL;
+    DECLARE block_exists BOOLEAN DEFAULT FALSE;
 
-CREATE TRIGGER CHECK_BLOCK_BEFORE_VOTES_TRIG
-    BEFORE INSERT ON votes
-    FOR EACH ROW
-    BEGIN
-        DECLARE voter_user_id INT UNSIGNED DEFAULT NULL;
-        DECLARE submisison_owner_user_id INT UNSIGNED DEFAULT NULL;
-        DECLARE block_exists BOOLEAN DEFAULT FALSE;
+    SELECT user_id
+    INTO owner_id
+    FROM Recipes
+    WHERE recipe_id = NEW.recipe_id;
 
-        -- Finds the user_id of the voter from the participants table
-        SELECT user_id
-        INTO voter_user_id
-        FROM participants
-        WHERE participant_id = NEW.participant_id;
-
-        -- Finds the user_id who owns the submission being voted on
-        SELECT p.user_id
-        INTO subission_owner_user_id
-        FROM submissions s
-        WHERE s.submission_id = NEW.submission_id;
-
-        -- Checks for block in either direction
-        SELECT EXISTS (
+    IF owner_id IS NOT NULL THEN
+        SELECT EXISTS(
             SELECT 1
-            FROM blocks
-            WHERE (requester_id = voter_user_id AND target_id = submission_owner_user_id)
-                OR (requester_id = submission_owner_user_id AND target_id = voter_user_id)
+            FROM Blocks
+            WHERE (requester_id = NEW.user_id AND target_id = owner_id)
+               OR (requester_id = owner_id AND target_id = NEW.user_id)
         ) INTO block_exists;
 
         IF block_exists THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Interaction not allowed: A block exists between users.';
+            -- force failure through NOT NULL constraint
+            SET NEW.recipe_id = NULL;
         END IF;
+    END IF;
 END $$
 
+DROP TRIGGER IF EXISTS BLOCKED_VOTE_INSERT_TRG $$
+CREATE TRIGGER BLOCKED_VOTE_INSERT_TRG
+BEFORE INSERT ON Votes
+FOR EACH ROW
+BEGIN
+    DECLARE voter_id INT UNSIGNED DEFAULT NULL;
+    DECLARE submission_owner_id INT UNSIGNED DEFAULT NULL;
+    DECLARE block_exists BOOLEAN DEFAULT FALSE;
 
-/*
- Business Rule 12: Recipe Ownership Integrity
- */
--- Ownership Check on UPDATE
-DROP TRIGGER IF EXISTS CHECK_RECIPE_OWNERSHIP_BEFORE_UPDATING_TRIG $$
+    SELECT user_id
+    INTO voter_id
+    FROM Participants
+    WHERE participant_id = NEW.participant_id;
 
-CREATE TRIGGER CHECK_RECIPE_OWNERSHIP_BEFORE_UPDATING_TRIG
-    BEFORE UPDATE ON recipes
-    FOR EACH ROW
-    BEGIN
-        -- OLD.user_id is the original owner in database
-        -- @acting_user_id is used before the UPDATE to identify who's attempting the change.
-        IF @acting_user_id IS NULL or @acting_user_id != OLD.user_id THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Permission denied: Only the owner can modify this recipe.';
+    SELECT p.user_id
+    INTO submission_owner_id
+    FROM Submissions s
+    JOIN Participants p ON p.participant_id = s.participant_id
+    WHERE s.submission_id = NEW.submission_id;
+
+    IF voter_id IS NOT NULL AND submission_owner_id IS NOT NULL THEN
+        SELECT EXISTS(
+            SELECT 1
+            FROM Blocks
+            WHERE (requester_id = voter_id AND target_id = submission_owner_id)
+               OR (requester_id = submission_owner_id AND target_id = voter_id)
+        ) INTO block_exists;
+
+        IF block_exists THEN
+            -- force failure through NOT NULL constraint
+            SET NEW.voted_at = NULL;
         END IF;
+    END IF;
 END $$
 
--- Ownership check on DELETE
-DROP TRIGGER IF EXISTS CHECK_RECIPE_OWNERSHIP_BEFORE_DELETE_TRIG $$
+/* =====================================================================================
+   Business Requirement #12: Recipe Ownership Integrity
+   The application must set @current_user_id before updating or deleting Recipes.
+===================================================================================== */
 
-CREATE TRIGGER CHECK_RECIPE_OWNERSHIP_BEFORE_DELETE_TRIG
-    BEFORE UPDATE ON recipes
-    FOR EACH ROW
-    BEGIN
-        -- OLD.user_id is the original owner in database
-        -- @acting_user_id is used before the DELETE to identify who's attempting the change.
-        IF @acting_user_id IS NULL or @acting_user_id != OLD.user_id THEN
-            SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Permission denied: Only the owner can delete this recipe.';
-        END IF;
+DROP TABLE IF EXISTS BusinessRuleReject $$
+CREATE TABLE BusinessRuleReject (
+    reject_id INT UNSIGNED NOT NULL
+) $$
+
+DROP TRIGGER IF EXISTS RECIPE_OWNER_UPDATE_TRG $$
+CREATE TRIGGER RECIPE_OWNER_UPDATE_TRG
+BEFORE UPDATE ON Recipes
+FOR EACH ROW
+BEGIN
+    IF @current_user_id IS NULL OR OLD.user_id IS NULL OR @current_user_id <> OLD.user_id THEN
+        -- Force failure through NOT NULL constraint on the PK.
+        SET NEW.recipe_id = NULL;
+    END IF;
 END $$
 
+DROP TRIGGER IF EXISTS RECIPE_OWNER_DELETE_TRG $$
+CREATE TRIGGER RECIPE_OWNER_DELETE_TRG
+BEFORE DELETE ON Recipes
+FOR EACH ROW
+BEGIN
+    IF @current_user_id IS NULL OR OLD.user_id IS NULL OR @current_user_id <> OLD.user_id THEN
+        -- Force failure through helper table NOT NULL constraint.
+        INSERT INTO BusinessRuleReject (reject_id) VALUES (NULL);
+    END IF;
+END $$
 
-/*
- Business Rule 13: Score Calculation Integrity
- */
-----------Rule 13 implementation Goes here
+/* =====================================================================================
+   Business Requirement #13: Score Calculation Integrity
+   Scores are calculated from ScoringRules instead of being entered arbitrarily.
+===================================================================================== */
 
+DROP PROCEDURE IF EXISTS CALCULATE_GAME_SCORES_PRC $$
+CREATE PROCEDURE CALCULATE_GAME_SCORES_PRC(gameID INT UNSIGNED)
+BEGIN
+    CALL APPLY_GAME_SCORES_PRC(gameID);
+END $$
 
-/*
- Business Rule 14: Submission Ownership and Consistency Integrity
- */
-----------Rule 14 implementation Goes here
+/* =====================================================================================
+   Business Requirement #14: Submission Ownership and Consistency Integrity
+===================================================================================== */
 
+DROP TRIGGER IF EXISTS SUBMISSION_GAME_MATCH_INSERT_TRG $$
+CREATE TRIGGER SUBMISSION_GAME_MATCH_INSERT_TRG
+BEFORE INSERT ON Submissions
+FOR EACH ROW
+BEGIN
+    DECLARE participant_game_id INT UNSIGNED DEFAULT NULL;
 
-/*
- Business Rule 15: Automatically Award Predefined Achievements
- */
-----------Rule 15 implementation Goes here
+    SELECT game_id
+    INTO participant_game_id
+    FROM Participants
+    WHERE participant_id = NEW.participant_id;
 
+    IF participant_game_id <> NEW.game_id THEN
+        -- force failure through NOT NULL constraint
+        SET NEW.created_at = NULL;
+    END IF;
+END $$
 
-DELIMETER;
+/* =====================================================================================
+   Business Requirement #15: Automatically Award Predefined Achievements
+   Awards all eligible COOK_10, COOK_20, ... achievements that exist in Achievements.
+===================================================================================== */
+
+DROP PROCEDURE IF EXISTS AWARD_COOK_MILESTONE_PRC $$
+CREATE PROCEDURE AWARD_COOK_MILESTONE_PRC(userID INT UNSIGNED)
+BEGIN
+    DECLARE total_cooks INT DEFAULT 0;
+
+    SELECT COALESCE(SUM(cook_count), 0)
+    INTO total_cooks
+    FROM CookLogs
+    WHERE account_id = userID;
+
+    INSERT INTO UserAchievements (user_id, achievement_id, earned_at)
+    SELECT userID, a.achievement_id, CURRENT_TIMESTAMP
+    FROM Achievements a
+    WHERE a.code REGEXP '^COOK_[0-9]+$'
+      AND CAST(SUBSTRING(a.code, 6) AS UNSIGNED) <= total_cooks
+      AND MOD(CAST(SUBSTRING(a.code, 6) AS UNSIGNED), 10) = 0
+      AND NOT EXISTS (
+          SELECT 1
+          FROM UserAchievements ua
+          WHERE ua.user_id = userID
+            AND ua.achievement_id = a.achievement_id
+      );
+END $$
+
+DROP TRIGGER IF EXISTS COOKLOG_MILESTONE_INSERT_TRG $$
+CREATE TRIGGER COOKLOG_MILESTONE_INSERT_TRG
+AFTER INSERT ON CookLogs
+FOR EACH ROW
+BEGIN
+    CALL AWARD_COOK_MILESTONE_PRC(NEW.account_id);
+END $$
+
+DROP TRIGGER IF EXISTS COOKLOG_MILESTONE_UPDATE_TRG $$
+CREATE TRIGGER COOKLOG_MILESTONE_UPDATE_TRG
+AFTER UPDATE ON CookLogs
+FOR EACH ROW
+BEGIN
+    CALL AWARD_COOK_MILESTONE_PRC(NEW.account_id);
+END $$
+
+DELIMITER ;
+
+-- The event scheduler must be enabled by a user with enough privileges:
+-- SET GLOBAL event_scheduler = ON;

@@ -39,7 +39,7 @@ class Integer:
     }
 
     def __init__(self, type="INTEGER", length=None):
-        self.type = type
+        self.type = type.upper()
         self.length = length
 
     # TODO: Implement a method to validate if the integer type is within valid ranges (e.g., for different database systems)
@@ -84,7 +84,7 @@ class String:
     }
 
     def __init__(self, type='TEXT', length=None):
-        self.type = type
+        self.type = type.upper()
         self.length = length
 
     # TODO: Implement a method to validate if the length is a positive integer and within valid database constraints
@@ -138,7 +138,7 @@ class String:
 class Float:
     _VALID = {"FLOAT", "DOUBLE", "REAL"}
     def __init__(self, type='FLOAT'):
-        self.type = type
+        self.type = type.upper()
 
     # TODO: Implement a method to validate if the float type fits the allowed precision for the database (e.g., not exceeding maximum limits)
     def validate(self):
@@ -232,7 +232,7 @@ class Date:
         return self.type
 
 class Decimal:
-   
+
     def __init__(self, precision=10, scale=2):
         self.type = "DECIMAL"
         self.precision = precision

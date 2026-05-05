@@ -8,11 +8,11 @@
 
 from datetime import datetime
 
-from api.columns import Column
-from api.datatypes import (Integer, String, Boolean, Float)
-from api.base import Base
-# UNCOMMENT WHEN Relations.py IMPLEMENTED
-#from api.relations import Relation
+from orm.columns import Column
+from orm.datatypes import (Integer, String, Boolean, Float)
+from orm.base import Base
+
+from orm.relationships import Relation
 
 
 class User(Base):
@@ -77,6 +77,7 @@ class Action(Base):
 
 class Admin(Base):
     __name__ = "Admins"
+
 
     user_id = Column(Integer, primary_key=True, nullable=False,
                               foreign_key=True, on_delete="CASCADE", on_update="CASCADE")

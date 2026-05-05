@@ -1,5 +1,6 @@
-from api.db_connectors import MySQL
-from api.columns import Column
+from orm.db_connectors import MySQL
+from orm.columns import Column
+
 
 class Base:
     def __init__(self, **kwargs):
@@ -7,11 +8,9 @@ class Base:
         for key, value in kwargs.items():
             setattr(self, key, value)
 
-
     def save(self):
         """Insert or update the record in the database.
 
-        TODO:
             - If the model instance has an `id`, call `_update()` to update the existing record.
             - Otherwise, call `_insert()` to insert the new record.
             - Ensure connection and cursor management is handled properly (open and close as needed).
@@ -21,25 +20,15 @@ class Base:
         # check if PK is in dictionary and NOTNULL --> UPDATE if so
 
         pk = self.primary_key()
-        #
-        # if pk in self.__dict__ and self.__dict__[pk] is not None:
-        #     print("I am updating......")
-        #
-        # else:
-        #     print("I am inserting......")
-        #
-        # pass
 
         if pk and getattr(self, pk, None) is not None:
             return self._update()
         else:
             return self._insert()
 
-
     def _insert(self):
         """Insert the current instance into the database.
 
-        TODO:
             - Open a new connection and cursor.
             - Construct the `INSERT` SQL query to add the model instance.
             - Ensure the connection and cursor are properly closed after the operation, even if an error occurs.
@@ -57,7 +46,7 @@ class Base:
         # convert attribute array into one string where they are delimited by a comma
 
         for name, column in columns.items():
-            if name == pk and getattr(self, name, None) is not None:
+            if name == pk and getattr(self, name, None) is None:
                 continue
 
             attributes.append(name)
@@ -65,25 +54,24 @@ class Base:
 
         fields = ", ".join(attributes)
         # passes all attributes into the dictionary and values is updated with appending each returned value to `values` array
-        values = [self.__dict__[attr] for attr in attributes]
         # IMPORTANT DICTIONARY PROPERTY !!!
         # COMPILE TIME: self.__dict__[attr] returns Column class
         # RUN TIME: self.__dict__[attr] returns value assigned to attr
 
         placeholders = ", ".join(["%s"] * len(attributes))
 
-        query = f"INSERT INTO {table} ({fields} VALUES ({placeholders}))"
+        query = f"INSERT INTO {table} ({fields}) VALUES ({placeholders})"
 
-        connection, cursor =  MySQL.instance()
+        connection, cursor = MySQL.instance()
 
         try:
             cursor.execute(query, values)
             connection.commit()
 
-            if pk and getattr(self, pk, None) is not None:
+            if pk and getattr(self, pk, None) is None:
                 setattr(self, pk, cursor.lastrowid)
 
-                return self
+            return self
 
         except Exception as e:
             connection.rollback()
@@ -98,7 +86,6 @@ class Base:
     def _update(self):
         """Update the current instance in the database.
 
-        TODO:
             - Open a new connection and cursor.
             - Construct the `UPDATE` SQL query to modify the existing record.
             - Ensure the connection and cursor are properly closed after the operation, even if an error occurs.
@@ -134,12 +121,10 @@ class Base:
 
         # pass
 
-
     @classmethod
-    def get(cls, record_id): #id shadows built-in name 'id'
+    def get(cls, record_id):  # id shadows built-in name 'id'
         """Retrieve a record from the database by its ID.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `SELECT` SQL query to fetch the record by its primary key (`id`).
             - Ensure the connection and cursor are properly closed after the operation.
@@ -169,16 +154,13 @@ class Base:
         finally:
             # close connection/components to avoid memory leaks (IMPORTANT !!!!)
             # because we're calling this try/fetch for EVERY method, create a function to handle this and call this
-            cursor.close() #
+            cursor.close()
             connection.close()
 
-
-
     @classmethod
-    def delete(cls, record_id): #id shadows built-in name 'id'
+    def delete(cls, record_id):  # id shadows built-in name 'id'
         """Delete a record from the database by its ID.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `DELETE` SQL query to remove the record by its primary key (`id`).
             - Ensure the connection and cursor are properly closed after the operation.
@@ -211,7 +193,6 @@ class Base:
     def all(cls):
         """Retrieve all records of this model from the database.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `SELECT` SQL query to fetch all records.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -235,12 +216,10 @@ class Base:
 
         # pass
 
-
     @classmethod
     def query(cls, **filters):
         """Query records based on filters.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `SELECT` SQL query using the provided filters as conditions.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -266,12 +245,10 @@ class Base:
 
         # pass
 
-
     @classmethod
     def create(cls):
         """Create a table for an existing schema.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `CREATE TABLE` SQL query using the provided schema.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -296,12 +273,10 @@ class Base:
 
         # pass
 
-
     @classmethod
     def create_schema(cls):
         """Generate the schema for the model in the database.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `CREATE SCHEMA` SQL query using the provided descriptor.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -309,11 +284,11 @@ class Base:
         """
 
         table = cls.table_descriptor()
-        column_definitions=[]
+        column_definitions = []
 
         for name, column in cls.columns().items():
             column_definitions.append(
-                f"{name} {column.to_sql()} {column.get_constraints()}" .strip()
+                f"{name} {column.to_sql()} {column.get_constraints()}".strip()
             )
 
         columns_sql = ", ".join(column_definitions)
@@ -321,12 +296,10 @@ class Base:
 
         # pass
 
-
     @classmethod
     def join(cls, models):
         """Join multiple models to organize your data.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the appropriate `JOIN` SQL query to combine data from multiple models.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -340,7 +313,6 @@ class Base:
     def where(cls, **conditions):
         """Add WHERE conditions to a query.
 
-        TODO:
             - This method should help in adding WHERE conditions to any SELECT query.
             - Build the WHERE clause dynamically based on the given conditions (e.g., `WHERE column = value`).
             - Return the generated WHERE condition string.
@@ -349,7 +321,7 @@ class Base:
         if not conditions:
             return ""
 
-        clauses = [f"{column} = %s"for column in conditions.keys()]
+        clauses = [f"{column} = %s" for column in conditions.keys()]
 
         return "WHERE " + " AND ".join(clauses)
 
@@ -359,7 +331,6 @@ class Base:
     def having(cls, **conditions):
         """Add HAVING conditions to a query.
 
-        TODO:
             - This method should help in adding HAVING conditions to a query.
             - Construct the HAVING clause dynamically (useful when performing aggregate functions).
             - Return the generated HAVING condition string.
@@ -368,7 +339,7 @@ class Base:
         if not conditions:
             return ""
 
-        clauses = [f"{column} = %s"for column in conditions.keys()]
+        clauses = [f"{column} = %s" for column in conditions.keys()]
         return "HAVING " + " AND ".join(clauses)
 
         # pass
@@ -377,7 +348,6 @@ class Base:
     def group_by(cls, *columns):
         """Add GROUP BY clauses to a query.
 
-        TODO:
             - This method should help in adding GROUP BY clauses to any SELECT query.
             - Construct the GROUP BY clause dynamically based on the provided columns (e.g., `GROUP BY column1, column2`).
             - Return the generated GROUP BY condition string.
@@ -386,8 +356,8 @@ class Base:
         if not columns:
             return ""
 
-        return "GROUP BY " + " AND ".join(columns)
-        # pass
+        return "GROUP BY " + ", ".join(columns)
+
 
     @classmethod
     def table_descriptor(cls):
@@ -396,14 +366,16 @@ class Base:
         """
         return cls.__name__
 
-
     @classmethod
     def columns(cls):
         """
         :return: the list of column names
         """
-        return {name:column for name, column in cls.__dict__.items() if isinstance(column, Column)}
-
+        return {
+            name: column
+            for name, column in cls.__dict__.items()
+            if isinstance(column, Column)
+        }
 
     @classmethod
     def primary_key(cls):
@@ -423,32 +395,40 @@ class Base:
     """
     @classmethod
     def resolve_model(cls, model_name):
-        return cls._registry[model_name]  # return Track class
+        try:
+            import models.models as model_module
+        except ImportError:
+            import models as model_module
 
-    @classmethod
-    def identity_key(cls, pk_value):
+        return getattr(model_module, model_name, None)
 
-        return (cls.table_descriptor(), pk_value)
+    # Identity map methods from ORM lecture are commented out for now
+    # because _identity_map is not currently defined in this Base class.
 
-    @classmethod
-    def get_identity_instance(cls, pk_value):
-
-        key = cls.identity_key(pk_value)
-
-        return cls._identity_map.get(key)
-
-    @classmethod
-    def add_identity_instance(cls, obj):
-
-        pk = cls.primary_key()
-
-        pk_value = getattr(obj, pk, None)
-
-        if pk_value is None:
-            return obj
-
-        key = cls.identity_key(pk_value)
-
-        cls._identity_map[key] = obj
-
-        return obj
+    # @classmethod
+    # def identity_key(cls, pk_value):
+    #
+    #     return (cls.table_descriptor(), pk_value)
+    #
+    # @classmethod
+    # def get_identity_instance(cls, pk_value):
+    #
+    #     key = cls.identity_key(pk_value)
+    #
+    #     return cls._identity_map.get(key)
+    #
+    # @classmethod
+    # def add_identity_instance(cls, obj):
+    #
+    #     pk = cls.primary_key()
+    #
+    #     pk_value = getattr(obj, pk, None)
+    #
+    #     if pk_value is None:
+    #         return obj
+    #
+    #     key = cls.identity_key(pk_value)
+    #
+    #     cls._identity_map[key] = obj
+    #
+    #     return obj
