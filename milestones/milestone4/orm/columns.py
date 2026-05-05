@@ -1,4 +1,4 @@
-from api.datatypes import Integer, String, Boolean, Float, Date
+from orm.datatypes import Integer, String, Boolean, Float, Date
 from datetime import datetime
 
 SUPPORTED_TYPES = {
