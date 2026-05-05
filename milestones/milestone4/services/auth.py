@@ -3,7 +3,7 @@ auth.py
 Defines api calls for authentication and login
 """
 
-from models.models import *
+from models.models import User, Login, Account
 from datetime import datetime
 import bcrypt
 import re
@@ -26,6 +26,9 @@ def _validate_password(password: str) -> bool:
 
 def _hash_password(plain: str) -> str:
     return bcrypt.hashpw(plain.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+def _check_password(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -102,3 +105,141 @@ def create_user(
     user.save()
     return user
 
+
+def login_user(username: str, password: str) -> Login:
+    """
+    Validates credentials and opens a new session for the user.
+
+    Args:
+        username: The user's login handle.
+        password: Plain-text password to verify against the stored hash.
+
+    Returns:
+        The newly created Login instance (with login_id populated).
+
+    Raises:
+        ValueError:  On missing input.
+        RuntimeError: If credentials are invalid or no account exists for the user.
+    """
+
+    if not username or not password:
+        raise ValueError("Username and password are required.")
+
+    username = username.strip()
+
+    # --- Verify user exists ---
+    matches = User.query(username=username)
+    if not matches:
+        raise RuntimeError("Invalid username or password.")
+
+    user = matches[0]
+
+    # --- Verify password ---
+    if not _check_password(password, user.password):
+        raise RuntimeError("Invalid username or password.")
+
+    # --- Fetch the associated account ---
+    accounts = Account.query(user_id=user.user_id)
+    if not accounts:
+        raise RuntimeError(f"No account found for user {username!r}.")
+
+    account = accounts[0]
+
+    # --- Deactivate any existing active sessions ---
+    # TODO - Ideally this would be implemented with trigger in database
+    active_sessions = Login.query(user_id=user.user_id, is_active=1)
+    for session in active_sessions:
+        session.is_active = False
+        session.save()
+
+    # --- Create new session ---
+    login = Login(
+        user_id=user.user_id,
+        account_id=account.account_id,
+        logged_in_at=datetime.now(),
+        is_active=True,
+    )
+
+    login.save()
+    return login
+
+
+def logout_user(login_id: int) -> bool:
+    """
+    Closes an active session by marking it inactive.
+
+    Args:
+        login_id: The ID of the Login session to close.
+
+    Returns:
+        True if the session was successfully closed.
+
+    Raises:
+        ValueError:  If login_id is missing.
+        RuntimeError: If no active session with that ID exists.
+    """
+    if login_id is None:
+        raise ValueError("login_id is required.")
+
+    matches = Login.query(login_id=login_id, is_active=1)
+    if not matches:
+        raise RuntimeError(f"No active session found with login_id={login_id}.")
+
+    session = matches[0]
+    session.is_active = False
+    session.save()
+
+    return True
+
+
+def get_user(user_id: int) -> User:
+    """
+    Retrieves a user by their primary key.
+
+    Args:
+        user_id: The user's integer ID.
+
+    Returns:
+        The matching User instance.
+
+    Raises:
+        ValueError:  If user_id is missing.
+        RuntimeError: If no user with that ID exists.
+    """
+    if user_id is None:
+        raise ValueError("user_id is required.")
+
+    user = User.get(user_id)
+    if not user:
+        raise RuntimeError(f"No user found with user_id={user_id}.")
+
+    return user
+
+
+def delete_user(user_id: int) -> bool:
+    """
+    Permanently deletes a user and all cascading records (handled at the DB level).
+
+    Args:
+        user_id: The ID of the user to delete.
+
+    Returns:
+        True if the user was successfully deleted.
+
+    Raises:
+        ValueError:  If user_id is missing.
+        RuntimeError: If no user with that ID exists, or deletion fails.
+    """
+    if user_id is None:
+        raise ValueError("user_id is required.")
+
+    # Confirm the user exists before attempting deletion
+    user = User.get(user_id)
+    if not user:
+        raise RuntimeError(f"No user found with user_id={user_id}.")
+
+    rows_deleted = User.delete(user_id)
+    if not rows_deleted:
+        raise RuntimeError(f"Failed to delete user with user_id={user_id}.")
+
+    return True

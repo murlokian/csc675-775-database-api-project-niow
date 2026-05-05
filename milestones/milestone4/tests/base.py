@@ -14,6 +14,7 @@ To add a new base, follow the pattern of existing classes below.
 
 import unittest
 from models.models import User
+from services.auth import create_user, login_user
 
 class BaseUserTestCase(unittest.TestCase):
 
@@ -26,5 +27,25 @@ class BaseUserTestCase(unittest.TestCase):
     )
 
     def tearDown(self):
+        for user in User.all():
+            User.delete(user.user_id)
+
+
+class BaseLoginTestCase(BaseUserTestCase):
+    """
+    Extends BaseUserTestCase by also creating a user and active login
+    before each test. Useful for logout, get_user, delete_user tests
+    that require an existing authenticated user.
+    """
+
+    def setUp(self):
+        self.user = create_user(**self.default_user)
+        self.login = login_user(
+            username=self.default_user["username"],
+            password=self.default_user["password"]
+        )
+
+    def tearDown(self):
+        # Logins with CASCADE on user_id are cleaned up when user is deleted
         for user in User.all():
             User.delete(user.user_id)
