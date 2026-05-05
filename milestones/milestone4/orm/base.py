@@ -11,7 +11,6 @@ class Base:
     def save(self):
         """Insert or update the record in the database.
 
-        TODO:
             - If the model instance has an `id`, call `_update()` to update the existing record.
             - Otherwise, call `_insert()` to insert the new record.
             - Ensure connection and cursor management is handled properly (open and close as needed).
@@ -30,7 +29,6 @@ class Base:
     def _insert(self):
         """Insert the current instance into the database.
 
-        TODO:
             - Open a new connection and cursor.
             - Construct the `INSERT` SQL query to add the model instance.
             - Ensure the connection and cursor are properly closed after the operation, even if an error occurs.
@@ -88,7 +86,6 @@ class Base:
     def _update(self):
         """Update the current instance in the database.
 
-        TODO:
             - Open a new connection and cursor.
             - Construct the `UPDATE` SQL query to modify the existing record.
             - Ensure the connection and cursor are properly closed after the operation, even if an error occurs.
@@ -128,7 +125,6 @@ class Base:
     def get(cls, record_id):  # id shadows built-in name 'id'
         """Retrieve a record from the database by its ID.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `SELECT` SQL query to fetch the record by its primary key (`id`).
             - Ensure the connection and cursor are properly closed after the operation.
@@ -165,7 +161,6 @@ class Base:
     def delete(cls, record_id):  # id shadows built-in name 'id'
         """Delete a record from the database by its ID.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `DELETE` SQL query to remove the record by its primary key (`id`).
             - Ensure the connection and cursor are properly closed after the operation.
@@ -198,7 +193,6 @@ class Base:
     def all(cls):
         """Retrieve all records of this model from the database.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `SELECT` SQL query to fetch all records.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -226,7 +220,6 @@ class Base:
     def query(cls, **filters):
         """Query records based on filters.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `SELECT` SQL query using the provided filters as conditions.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -256,7 +249,6 @@ class Base:
     def create(cls):
         """Create a table for an existing schema.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `CREATE TABLE` SQL query using the provided schema.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -285,7 +277,6 @@ class Base:
     def create_schema(cls):
         """Generate the schema for the model in the database.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the `CREATE SCHEMA` SQL query using the provided descriptor.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -309,7 +300,6 @@ class Base:
     def join(cls, models):
         """Join multiple models to organize your data.
 
-        TODO:
             - Open a connection and cursor.
             - Construct the appropriate `JOIN` SQL query to combine data from multiple models.
             - Ensure the connection and cursor are properly closed after the operation.
@@ -323,7 +313,6 @@ class Base:
     def where(cls, **conditions):
         """Add WHERE conditions to a query.
 
-        TODO:
             - This method should help in adding WHERE conditions to any SELECT query.
             - Build the WHERE clause dynamically based on the given conditions (e.g., `WHERE column = value`).
             - Return the generated WHERE condition string.
@@ -342,7 +331,6 @@ class Base:
     def having(cls, **conditions):
         """Add HAVING conditions to a query.
 
-        TODO:
             - This method should help in adding HAVING conditions to a query.
             - Construct the HAVING clause dynamically (useful when performing aggregate functions).
             - Return the generated HAVING condition string.
@@ -360,7 +348,6 @@ class Base:
     def group_by(cls, *columns):
         """Add GROUP BY clauses to a query.
 
-        TODO:
             - This method should help in adding GROUP BY clauses to any SELECT query.
             - Construct the GROUP BY clause dynamically based on the provided columns (e.g., `GROUP BY column1, column2`).
             - Return the generated GROUP BY condition string.
@@ -370,7 +357,7 @@ class Base:
             return ""
 
         return "GROUP BY " + ", ".join(columns)
-        # pass
+
 
     @classmethod
     def table_descriptor(cls):
