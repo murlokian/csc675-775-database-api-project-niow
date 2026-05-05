@@ -1,7 +1,7 @@
 """
 tests_services.py
 =================
-Tests for the service layer (services/services.py).
+Tests for the service layer (services/auth.py).
 Each test class corresponds to one service function.
 
 To add your own tests:
@@ -19,7 +19,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 
 from base import BaseUserTestCase
-from services.services import create_user
+from services.auth import create_user
 
 class TestCreateUser(BaseUserTestCase):
 
