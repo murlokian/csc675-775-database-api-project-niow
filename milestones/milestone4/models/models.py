@@ -17,7 +17,7 @@ from orm.relationships import Relation
 
 class User(Base):
     # match exactly the name of your table (case-sensitive)
-    __name__ = "Users"
+    __tablename__ = "Users"
 
     # properties they need to match exactly the names of your attributes in this table
     user_id = Column(Integer, primary_key=True) #INT UNSIGNED NOT NULL
@@ -37,7 +37,7 @@ class User(Base):
 
 
 class Account(Base):
-    __name__ = 'Accounts'
+    __tablename__ = 'Accounts'
 
     account_id = Column(Integer, primary_key=True)
     user_id = Column(Integer, primary_key=True, foreign_key=True, on_delete = "CASCADE")
@@ -49,7 +49,7 @@ class Account(Base):
         return f"Account(account_id {self.account_id}, user_id {self.user_id})"
 
 class Achievement(Base):
-    __name__ = 'Achievements'
+    __tablename__ = 'Achievements'
 
     achievement_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -63,7 +63,7 @@ class Achievement(Base):
 
 
 class Action(Base):
-    __name__ = "Actions"
+    __tablename__ = "Actions"
 
     action_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -76,8 +76,7 @@ class Action(Base):
 
 
 class Admin(Base):
-    __name__ = "Admins"
-
+    __tablename__ = "Admins"
 
     user_id = Column(Integer, primary_key=True, nullable=False,
                               foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -90,7 +89,7 @@ class Admin(Base):
 
 
 class Allergen(Base):
-    __name__ = "Allergens"
+    __tablename__ = "Allergens"
 
     allergen_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -102,7 +101,7 @@ class Allergen(Base):
 
 
 class Ingredient(Base):
-    __name__ = "Ingredients"
+    __tablename__ = "Ingredients"
 
     ingredient_id = Column(Integer, primary_key=True, nullable=False)
     name = Column(String, nullable=False, unique=True)
@@ -113,7 +112,7 @@ class Ingredient(Base):
 
 
 class AllergenComponent(Base):
-    __name__ = "AllergenComponents"
+    __tablename__ = "AllergenComponents"
 
     ingredient_id = Column(Integer, primary_key=True, nullable=False,
                                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -126,7 +125,7 @@ class AllergenComponent(Base):
 
 
 class AuditLog(Base):
-    __name__ = "AuditLogs"
+    __tablename__ = "AuditLogs"
 
     audit_id = Column(Integer, primary_key=True, nullable=False)
     user_id = Column(Integer, foreign_key=True,
@@ -144,7 +143,7 @@ class AuditLog(Base):
 
 
 class Block(Base):
-    __name__ = "Blocks"
+    __tablename__ = "Blocks"
 
     requester_id = Column(Integer, primary_key=True, nullable=False,
                                    foreign_key=True, on_delete="CASCADE")
@@ -157,7 +156,7 @@ class Block(Base):
 
 
 class ScoringRule(Base):
-    __name__ = "ScoringRules"
+    __tablename__ = "ScoringRules"
 
     scoring_rule_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -172,7 +171,7 @@ class ScoringRule(Base):
 
 
 class Cuisine(Base):
-    __name__ = "Cuisines"
+    __tablename__ = "Cuisines"
 
     cuisine_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
@@ -185,7 +184,7 @@ class Cuisine(Base):
 
 
 class Diet(Base):
-    __name__ = "Diets"
+    __tablename__ = "Diets"
 
     diet_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
@@ -198,7 +197,7 @@ class Diet(Base):
 
 
 class Course(Base):
-    __name__ = "Courses"
+    __tablename__ = "Courses"
 
     course_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
@@ -211,7 +210,7 @@ class Course(Base):
 
 
 class Recipe(Base):
-    __name__ = "Recipes"
+    __tablename__ = "Recipes"
 
     recipe_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -233,7 +232,7 @@ class Recipe(Base):
 
 
 class Game(Base):
-    __name__ = "Games"
+    __tablename__ = "Games"
 
     game_id = Column(Integer, primary_key=True, nullable=False)
     recipe_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
@@ -249,7 +248,7 @@ class Game(Base):
 
 
 class Challenge(Base):
-    __name__ = "Challenges"
+    __tablename__ = "Challenges"
 
     # PKFK
     game_id = Column(Integer, primary_key=True, nullable=False,
@@ -267,7 +266,7 @@ class Challenge(Base):
 
 
 class Collection(Base):
-    __name__ = "Collections"
+    __tablename__ = "Collections"
 
     collection_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -283,7 +282,7 @@ class Collection(Base):
 
 
 class CollectedRecipe(Base):
-    __name__ = "CollectedRecipes"
+    __tablename__ = "CollectedRecipes"
 
     # PKFKs
     collection_id = Column(Integer, primary_key=True, nullable=False,
@@ -298,7 +297,7 @@ class CollectedRecipe(Base):
 
 
 class Comment(Base):
-    __name__ = "Comments"
+    __tablename__ = "Comments"
 
     # PK; comment_id made unique to avoid duplicate ids given comments made by same user_id under the same recipe_id
     comment_id = Column(Integer, primary_key=True, nullable=False, unique=True)
@@ -320,7 +319,7 @@ class Comment(Base):
 
 
 class Participant(Base):
-    __name__ = "Participants"
+    __tablename__ = "Participants"
 
     participant_id = Column(Integer, primary_key=True, nullable=False)
     game_id = Column(Integer, nullable=False, foreign_key=True,
@@ -334,7 +333,7 @@ class Participant(Base):
 
 
 class Submission(Base):
-    __name__ = "Submissions"
+    __tablename__ = "Submissions"
 
     submission_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -349,7 +348,7 @@ class Submission(Base):
         return f"Submission(submission_id: {self.submission_id}, participant_id: {self.participant_id})"
 
 class Multimedia(Base):
-    __name__ = "Multimedia"
+    __tablename__ = "Multimedia"
 
     multimedia_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -367,7 +366,7 @@ class Multimedia(Base):
 
 
 class CookLog(Base):
-    __name__ = "CookLogs"
+    __tablename__ = "CookLogs"
 
     # PKFKs
     account_id = Column(Integer, primary_key=True, nullable=False,
@@ -386,7 +385,7 @@ class CookLog(Base):
 
 
 class CookOff(Base):
-    __name__ = "CookOffs"
+    __tablename__ = "CookOffs"
 
     game_id = Column(Integer, primary_key=True, nullable=False,
                               foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -399,7 +398,7 @@ class CookOff(Base):
 
 
 class Duel(Base):
-    __name__ = "Duels"
+    __tablename__ = "Duels"
 
     game_id = Column(Integer, primary_key=True, nullable=False,
                               foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -411,7 +410,7 @@ class Duel(Base):
 
 
 class Friendship(Base):
-    __name__ = "Friendships"
+    __tablename__ = "Friendships"
 
     # PKFKs
     user_id_a = Column(Integer, primary_key=True, nullable=False,
@@ -428,7 +427,7 @@ class Friendship(Base):
 
 
 class Hashtag(Base):
-    __name__ = "Hashtags"
+    __tablename__ = "Hashtags"
 
     hashtag_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -440,7 +439,7 @@ class Hashtag(Base):
 
 
 class Image(Base):
-    __name__ = "Images"
+    __tablename__ = "Images"
 
     # PFKF
     multimedia_id = Column(Integer, primary_key=True, nullable=False,
@@ -452,7 +451,7 @@ class Image(Base):
 
 
 class PvpGame(Base):
-    __name__ = "PvpGames"
+    __tablename__ = "PvpGames"
 
     pvp_game_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -466,7 +465,7 @@ class PvpGame(Base):
 
 
 class Invite(Base):
-    __name__ = "Invites"
+    __tablename__ = "Invites"
 
     invite_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -482,7 +481,7 @@ class Invite(Base):
 
 
 class Like(Base):
-    __name__ = "Likes"
+    __tablename__ = "Likes"
 
     # PKFKs
     user_id = Column(Integer, primary_key=True, nullable=False,
@@ -497,7 +496,7 @@ class Like(Base):
 
 
 class Login(Base):
-    __name__ = "Logins"
+    __tablename__ = "Logins"
 
     login_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -515,7 +514,7 @@ class Login(Base):
 
 
 class NotificationType(Base):
-    __name__ = "NotificationTypes"
+    __tablename__ = "NotificationTypes"
 
     notification_type_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -527,7 +526,7 @@ class NotificationType(Base):
 
 
 class Notification(Base):
-    __name__ = "Notifications"
+    __tablename__ = "Notifications"
 
     notification_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -544,7 +543,7 @@ class Notification(Base):
 
 
 class RecipeHashtag(Base):
-    __name__ = "RecipeHashtags"
+    __tablename__ = "RecipeHashtags"
 
     # PKFKs
     recipe_id = Column(Integer, primary_key=True, nullable=False,
@@ -557,7 +556,7 @@ class RecipeHashtag(Base):
 
 
 class RecipeIngredient(Base):
-    __name__ = "RecipeIngredients"
+    __tablename__ = "RecipeIngredients"
 
     ingredient_id = Column(Integer, primary_key=True, nullable=False,
                                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -572,7 +571,7 @@ class RecipeIngredient(Base):
 
 
 class Role(Base):
-    __name__ = "Roles"
+    __tablename__ = "Roles"
 
     role_id = Column(Integer, primary_key=True, nullable=False)
 
@@ -585,7 +584,7 @@ class Role(Base):
 
 
 class RolePermission(Base):
-    __name__ = "RolePermissions"
+    __tablename__ = "RolePermissions"
 
     # PKFKs
     role_id = Column(Integer, primary_key=True, nullable=False,
@@ -601,7 +600,7 @@ class RolePermission(Base):
 
 
 class UserAchievement(Base):
-    __name__ = "UserAchievements"
+    __tablename__ = "UserAchievements"
 
     # PKFKs
     user_id = Column(Integer, primary_key=True, nullable=False,
@@ -616,7 +615,7 @@ class UserAchievement(Base):
 
 
 class UserRole(Base):
-    __name__ = "UserRoles"
+    __tablename__ = "UserRoles"
 
     # PKFKs
     user_id = Column(Integer, primary_key=True, nullable=False,
@@ -634,7 +633,7 @@ class UserRole(Base):
 
 
 class Video(Base):
-    __name__ = "Videos"
+    __tablename__ = "Videos"
 
     multimedia_id = Column(Integer, primary_key=True, nullable=False,
                                     foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -646,7 +645,7 @@ class Video(Base):
 
 
 class Vote(Base):
-    __name__ = "Votes"
+    __tablename__ = "Votes"
 
     participant_id = Column(Integer, primary_key=True, nullable=False,
                                      foreign_key=True, on_delete="CASCADE", on_update="CASCADE")

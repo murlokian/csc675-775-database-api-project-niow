@@ -3,6 +3,8 @@ from orm.columns import Column
 
 
 class Base:
+    __tablename__ = None
+
     def __init__(self, **kwargs):
         """Initialize model instance with attributes."""
         for key, value in kwargs.items():
@@ -364,7 +366,7 @@ class Base:
         """
         :return: the name of the table t
         """
-        return cls.__name__
+        return cls.__tablename__
 
     @classmethod
     def columns(cls):

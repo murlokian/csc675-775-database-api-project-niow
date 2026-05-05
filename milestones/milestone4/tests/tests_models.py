@@ -16,6 +16,15 @@ import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 
+import unittest
+from models.models import User
+
 # NOTES
 # gets the record with id recipe_id = __ from the table Recipe in the database
 # recipe1 = Recipe.get(Recipe)
+
+class TestUser(unittest.TestCase):
+
+    # Tests to make sure table_descriptor matches our database table name
+    def test_table_descriptor(self):
+        self.assertEqual(User.table_descriptor(), "Users")
