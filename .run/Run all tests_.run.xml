@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Check yo shit" type="tests" factoryName="Unittests">
+  <configuration default="false" name="Run all tests/" type="tests" factoryName="Unittests">
     <module name="csc675-775-database-api-project-milo-pa" />
     <option name="ENV_FILES" value="" />
     <option name="INTERPRETER_OPTIONS" value="" />
