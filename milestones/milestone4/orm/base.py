@@ -54,6 +54,10 @@ class Base:
         for name, column in columns.items():
             value = getattr(self, name, None)
 
+            # Let MySQL generate the PK for auto_increment columns
+            if column.auto_increment and (value is None or isinstance(value, Column)):
+                continue
+
             if isinstance(value, Column):
                 value = None
 

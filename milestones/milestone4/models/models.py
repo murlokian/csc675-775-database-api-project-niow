@@ -20,7 +20,7 @@ class User(Base):
     __tablename__ = "Users"
 
     # properties they need to match exactly the names of your attributes in this table
-    user_id = Column(Integer, primary_key=True) #INT UNSIGNED NOT NULL
+    user_id = Column(Integer, primary_key=True, auto_increment=True) #INT UNSIGNED NOT NULL
 
     username = Column(String, unique=True)
     email = Column(String, unique=True)
