@@ -23,8 +23,14 @@ class BaseUserTestCase(unittest.TestCase):
         email="test@example.com",
         password="Password1",
         first_name="Test",
-        last_name="User"
+        last_name="User",
+        profile_image_url="chud.jpg"
     )
+
+    def setUp(self):
+        # Clean before each test in case a previous run left data behind
+        for user in User.all():
+            User.delete(user.user_id)
 
     def tearDown(self):
         for user in User.all():
