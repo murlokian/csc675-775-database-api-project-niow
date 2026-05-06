@@ -4,8 +4,9 @@ Milo Pesce Ares
 - Went back and fixed schema.sql and inserts.sql
 - Fixed table name mismatch
 - Set up testing environment
-- services.py
-- tests for services.py
+- all API services files
+- tests for services
+  - Updated db name
 
 Elijah Waterman
 - migrations.py
