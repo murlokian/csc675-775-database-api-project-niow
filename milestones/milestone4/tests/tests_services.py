@@ -54,7 +54,7 @@ class TestCreateUser(BaseUserTestCase):
 # login_user
 # ---------------------------------------------------------------------------
 
-@unittest.skip("Not ready yet")
+# @unittest.skip("Not ready yet")
 class TestLoginUser(BaseUserTestCase):
 
     def setUp(self):
@@ -101,7 +101,7 @@ class TestLoginUser(BaseUserTestCase):
 # logout_user
 # ---------------------------------------------------------------------------
 
-@unittest.skip("Not ready yet")
+# @unittest.skip("Not ready yet")
 class TestLogoutUser(BaseLoginTestCase):
 
     def test_logout_returns_true(self):
@@ -131,7 +131,7 @@ class TestLogoutUser(BaseLoginTestCase):
 # get_user
 # ---------------------------------------------------------------------------
 
-@unittest.skip("Not ready yet")
+# @unittest.skip("Not ready yet")
 class TestGetUser(BaseLoginTestCase):
 
     def test_get_user_returns_correct_user(self):
@@ -152,7 +152,7 @@ class TestGetUser(BaseLoginTestCase):
 # delete_user
 # ---------------------------------------------------------------------------
 
-@unittest.skip("Not ready yet")
+# @unittest.skip("Not ready yet")
 class TestDeleteUser(BaseLoginTestCase):
 
     def test_delete_user_returns_true(self):
