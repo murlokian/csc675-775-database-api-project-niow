@@ -43,7 +43,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `mydb`.`Accounts`;
 
 CREATE TABLE IF NOT EXISTS `mydb`.`Accounts` (
-  `account_id` INT UNSIGNED NOT NULL,
+  `account_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` INT UNSIGNED NOT NULL,
   `created_at` DATETIME NOT NULL,
   PRIMARY KEY (`account_id`, `user_id`),
@@ -816,7 +816,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `mydb`.`Logins`;
 
 CREATE TABLE IF NOT EXISTS `mydb`.`Logins` (
-  `login_id` INT UNSIGNED NOT NULL,
+  `login_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` INT UNSIGNED NOT NULL,
   `account_id` INT UNSIGNED NOT NULL,
   `logged_in_at` DATETIME NOT NULL,

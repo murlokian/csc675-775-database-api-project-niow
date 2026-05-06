@@ -20,7 +20,7 @@ class User(Base):
     __tablename__ = "Users"
 
     # properties they need to match exactly the names of your attributes in this table
-    user_id = Column(Integer, primary_key=True, auto_increment=True) #INT UNSIGNED NOT NULL
+    user_id = Column(Integer, primary_key=True, auto_increment=True)
 
     username = Column(String, unique=True)
     email = Column(String, unique=True)
@@ -39,7 +39,7 @@ class User(Base):
 class Account(Base):
     __tablename__ = 'Accounts'
 
-    account_id = Column(Integer, primary_key=True)
+    account_id = Column(Integer, primary_key=True, auto_increment=True)
     user_id = Column(Integer, primary_key=True, foreign_key=True, on_delete = "CASCADE")
 
     created_at = Column(datetime)
@@ -498,7 +498,7 @@ class Like(Base):
 class Login(Base):
     __tablename__ = "Logins"
 
-    login_id = Column(Integer, primary_key=True, nullable=False)
+    login_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     #PKFKs
     user_id = Column(Integer, primary_key=True, nullable=False,
