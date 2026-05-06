@@ -1,13 +1,13 @@
 import unittest
 from unittest.mock import MagicMock
-from orm.domains import FoodFightDomainService
+from orm.domains import FoodFightDomains
 
 
 class TestFoodFightDomains(unittest.TestCase):
 
     def setUp(self):
         self.base = MagicMock()
-        self.domain = FoodFightDomainService(self.base)
+        self.domain = FoodFightDomains(self.base)
 
     def test_friendship_self_reference_rejected(self):
         with self.assertRaises(ValueError):
