@@ -2,6 +2,9 @@
    Food Fight - Milestone 3
    Business Requirements Implementation
 */
+# **NOTE** can currently only run this file once, no conditional drops or adds have been accounted for
+#          (file will run if you select "ignore all" as the ALTER statements are the only issue
+# if you must run again, you can also delete all tables and rerun schema.sql THEN this file
 
 USE foodfight_db;
 
@@ -65,7 +68,6 @@ END $$
 ===================================================================================== */
 
 ALTER TABLE Likes
-    DROP COLUMN removed_at,
     ADD COLUMN removed_at DATETIME NULL AFTER created_at $$
 
 DROP TRIGGER IF EXISTS ACTIVE_LIKE_INSERT_TRG $$
@@ -625,5 +627,5 @@ END $$
 
 DELIMITER ;
 
--- The event scheduler must be enabled by a user with enough privileges:
+-- NOTE! event scheduler must be enabled by a user with enough privileges:
 -- SET GLOBAL event_scheduler = ON;
