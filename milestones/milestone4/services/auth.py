@@ -12,7 +12,6 @@ Api calls for authentication and login
 from models.models import User, Login, Account
 from datetime import datetime
 import bcrypt
-import random
 import re
 
 # ---------------------------------------------------------------------------
@@ -36,6 +35,26 @@ def _hash_password(plain: str) -> str:
 
 def _check_password(plain: str, hashed: str) -> bool:
     return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+
+def validate_session(login_id: int) -> Login:
+    """
+    Validates that a login_id corresponds to an active session.
+
+    Returns:
+        The active Login instance.
+
+    Raises:
+        ValueError:   If login_id is missing.
+        RuntimeError: If the session is not found or inactive.
+    """
+    if login_id is None:
+        raise ValueError("login_id is required.")
+
+    matches = Login.query(login_id=login_id, is_active=1)
+    if not matches:
+        raise RuntimeError(f"No active session found with login_id={login_id}.")
+
+    return matches[0]
 
 
 # ---------------------------------------------------------------------------
@@ -232,11 +251,12 @@ def get_user(user_id: int) -> User:
     return user
 
 
-def delete_user(user_id: int) -> bool:
+def delete_user(login_id: int, user_id: int) -> bool:
     """
     Permanently deletes a user and all cascading records (handled at the DB level).
 
     Args:
+        login_id: The active session ID of the requesting user.
         user_id: The ID of the user to delete.
 
     Returns:
@@ -246,8 +266,16 @@ def delete_user(user_id: int) -> bool:
         ValueError:  If user_id is missing.
         RuntimeError: If no user with that ID exists, or deletion fails.
     """
+    if login_id is None:
+        raise ValueError("login_id is required.")
+
     if user_id is None:
         raise ValueError("user_id is required.")
+
+    session = validate_session(login_id)
+
+    if session.user_id != user_id:
+        raise PermissionError("You can only delete your own account.")
 
     # Confirm the user exists before attempting deletion
     user = User.get(user_id)

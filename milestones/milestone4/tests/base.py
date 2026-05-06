@@ -45,6 +45,7 @@ class BaseLoginTestCase(BaseUserTestCase):
     """
 
     def setUp(self):
+        super().setUp()
         self.user = create_user(**self.default_user)
         self.login = login_user(
             username=self.default_user["username"],

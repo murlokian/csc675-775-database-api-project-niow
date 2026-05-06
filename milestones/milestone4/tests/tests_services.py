@@ -156,21 +156,21 @@ class TestGetUser(BaseLoginTestCase):
 class TestDeleteUser(BaseLoginTestCase):
 
     def test_delete_user_returns_true(self):
-        result = delete_user(self.user.user_id)
+        result = delete_user(self.login.login_id, self.user.user_id)
         self.assertTrue(result)
 
     def test_delete_user_removes_from_db(self):
-        delete_user(self.user.user_id)
+        delete_user(self.login.login_id, self.user.user_id)
         with self.assertRaises(RuntimeError):
             get_user(self.user.user_id)
 
     def test_delete_nonexistent_user_raises_error(self):
-        with self.assertRaises(RuntimeError):
-            delete_user(user_id=999999)
+        with self.assertRaises(PermissionError):
+            delete_user(self.login.login_id, user_id=999999)
 
     def test_delete_user_missing_id_raises_error(self):
         with self.assertRaises(ValueError):
-            delete_user(user_id=None)
+            delete_user(self.login.login_id, user_id=None)
 
     def tearDown(self):
         # user may already be deleted in some tests, so we catch and ignore that case
