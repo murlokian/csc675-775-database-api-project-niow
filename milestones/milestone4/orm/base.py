@@ -3,10 +3,17 @@ from orm.columns import Column
 
 
 class Base:
+
+    # This variable defines the name of the table in the database
     __tablename__ = None
+
+    # This flag is used to determine whether to update() or insert()
+    # when saving
+    _is_new = True
 
     def __init__(self, **kwargs):
         """Initialize model instance with attributes."""
+        self._is_new = True
         for key, value in kwargs.items():
             setattr(self, key, value)
 
@@ -21,13 +28,9 @@ class Base:
         # distinguish between INSERTING a new entry or UPDATING one
         # check if PK is in dictionary and NOTNULL --> UPDATE if so
 
-        pk = self.primary_key()
-        pk_value = getattr(self, pk, None)
-
-        if pk and pk_value is not None and not isinstance(pk_value, Column):
-            return self._update()
-        else:
+        if self._is_new:
             return self._insert()
+        return self._update()
 
     def _insert(self):
         """Insert the current instance into the database.
@@ -47,7 +50,7 @@ class Base:
         values = []
         # attributes = [attr for name, column in columns.items() if not column.is_primary_key()]
         # convert attribute array into one string where they are delimited by a comma
-        
+
         for name, column in columns.items():
             value = getattr(self, name, None)
 
@@ -76,6 +79,7 @@ class Base:
             if pk and getattr(self, pk, None) is None:
                 setattr(self, pk, cursor.lastrowid)
 
+            self.is_new = False
             return self
 
         except Exception as e:
@@ -234,7 +238,6 @@ class Base:
         table = cls.table_descriptor()
         where_clause = cls.where(**filters)
         values = tuple(filters.values())
-
         query = f"SELECT * FROM {table} {where_clause}"
 
         connection, cursor = MySQL.instance()
