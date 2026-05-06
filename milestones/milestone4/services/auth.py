@@ -12,6 +12,7 @@ Api calls for authentication and login
 from models.models import User, Login, Account
 from datetime import datetime
 import bcrypt
+import random
 import re
 
 # ---------------------------------------------------------------------------
@@ -35,6 +36,19 @@ def _hash_password(plain: str) -> str:
 
 def _check_password(plain: str, hashed: str) -> bool:
     return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+
+def _generate_id(model) -> int:
+    """
+    Generates a random ID that doesn't already exist in the table.
+    Prevents IDOR attacks by making IDs non-sequential and unguessable.
+    """
+    pk = model.primary_key()
+    existing_ids = {getattr(r, pk) for r in model.all()}
+
+    while True:
+        candidate = random.randint(100000, 999999999)
+        if candidate not in existing_ids:
+            return candidate
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -98,6 +112,7 @@ def create_user(
 
     # --- Persist ---
     user = User(
+        user_id=_generate_id(User),
         username=username,
         email=email,
         password=_hash_password(password),  # never store plain text
@@ -198,30 +213,7 @@ def logout_user(login_id: int) -> bool:
     return True
 
 
-def get_user(user_id: int) -> User:
-    """
-    Retrieves a user by their primary key.
-
-    Args:
-        user_id: The user's integer ID.
-
-    Returns:
-        The matching User instance.
-
-    Raises:
-        ValueError:  If user_id is missing.
-        RuntimeError: If no user with that ID exists.
-    """
-    if user_id is None:
-        raise ValueError("user_id is required.")
-
-    user = User.get(user_id)
-    if not user:
-        raise RuntimeError(f"No user found with user_id={user_id}.")
-
-    return user
-
-
+# TODO - Do not expose password in API
 def get_user(user_id: int) -> User:
     """
     Retrieves a user by their primary key.

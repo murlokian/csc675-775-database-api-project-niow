@@ -22,8 +22,9 @@ class Base:
         # check if PK is in dictionary and NOTNULL --> UPDATE if so
 
         pk = self.primary_key()
+        pk_value = getattr(self, pk, None)
 
-        if pk and getattr(self, pk, None) is not None:
+        if pk and pk_value is not None and not isinstance(pk_value, Column):
             return self._update()
         else:
             return self._insert()
@@ -46,13 +47,15 @@ class Base:
         values = []
         # attributes = [attr for name, column in columns.items() if not column.is_primary_key()]
         # convert attribute array into one string where they are delimited by a comma
-
+        
         for name, column in columns.items():
-            if name == pk and getattr(self, name, None) is None:
-                continue
+            value = getattr(self, name, None)
+
+            if isinstance(value, Column):
+                value = None
 
             attributes.append(name)
-            values.append(getattr(self, name, None))
+            values.append(value)
 
         fields = ", ".join(attributes)
         # passes all attributes into the dictionary and values is updated with appending each returned value to `values` array
