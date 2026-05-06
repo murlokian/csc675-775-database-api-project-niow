@@ -111,6 +111,13 @@ def create_user(
     )
 
     user.save()
+
+    account = Account(
+        user_id=user.user_id,
+        created_at=datetime.now(),
+    )
+    account.save()
+
     return user
 
 

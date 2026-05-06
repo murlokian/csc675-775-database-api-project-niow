@@ -32,6 +32,18 @@ class User(Base):
     last_name = Column(String)
     created_at = Column(datetime)
 
+    account = Relation(
+        "Account",
+        foreign_key="user_id",
+        many=False,
+        backreference="user")
+
+    logins = Relation(
+        "Login",
+        foreign_key="user_id",
+        many=True,
+        backreference="user")
+
     def __repr__(self):
         return f"User(user_id: {self.user_id}, username: {self.username})"
 
