@@ -1,15 +1,15 @@
 -- =============================================================
 -- inserts.sql
--- Sample data for all entities in mydb
+-- Sample data for all entities in foodfight_db
 -- Insertion order respects FK dependencies
 -- =============================================================
 
-USE `mydb`;
+USE `foodfight_db`;
 
 -- -----------------------------------------------------
 -- NotificationTypes (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`NotificationTypes` (`notification_type_id`, `type_name`, `description`) VALUES
+INSERT INTO `foodfight_db`.`NotificationTypes` (`notification_type_id`, `type_name`, `description`) VALUES
 (1, 'like',        'Someone liked your recipe'),
 (2, 'comment',     'Someone commented on your recipe'),
 (3, 'follow',      'Someone followed you'),
@@ -20,7 +20,7 @@ INSERT INTO `mydb`.`NotificationTypes` (`notification_type_id`, `type_name`, `de
 -- -----------------------------------------------------
 -- HashTags (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`HashTags` (`hashtag_id`, `tag_text`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`HashTags` (`hashtag_id`, `tag_text`, `created_at`) VALUES
 (1, 'quickmeals',    '2024-01-01 08:00:00'),
 (2, 'vegetarian',    '2024-01-01 08:00:00'),
 (3, 'mealprep',      '2024-01-02 09:00:00'),
@@ -31,7 +31,7 @@ INSERT INTO `mydb`.`HashTags` (`hashtag_id`, `tag_text`, `created_at`) VALUES
 -- -----------------------------------------------------
 -- Cuisine (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Cuisines` (`cuisine_id`, `name`, `description`, `region`) VALUES
+INSERT INTO `foodfight_db`.`Cuisines` (`cuisine_id`, `name`, `description`, `region`) VALUES
 (1, 'Italian',       'Classic Italian cooking rooted in fresh, simple ingredients',        'Southern Europe'),
 (2, 'Mexican',       'Bold and vibrant flavors using chilies, corn, and spices',           'North America'),
 (3, 'Japanese',      'Precise and delicate cuisine emphasizing umami and seasonality',     'East Asia'),
@@ -44,7 +44,7 @@ INSERT INTO `mydb`.`Cuisines` (`cuisine_id`, `name`, `description`, `region`) VA
 -- -----------------------------------------------------
 -- Course (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Courses` (`course_id`, `name`, `description`, `typical_order`) VALUES
+INSERT INTO `foodfight_db`.`Courses` (`course_id`, `name`, `description`, `typical_order`) VALUES
 (1, 'Appetizer',   'Small dishes served before the main meal to stimulate appetite',   1),
 (2, 'Soup',        'Hot or cold liquid-based dishes typically served early in a meal', 2),
 (3, 'Salad',       'Fresh vegetable or grain-based dishes served cold or at room temp', 3),
@@ -56,7 +56,7 @@ INSERT INTO `mydb`.`Courses` (`course_id`, `name`, `description`, `typical_order
 -- -----------------------------------------------------
 -- Diet (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Diets` (`diet_id`, `name`, `description`, `restrictions`) VALUES
+INSERT INTO `foodfight_db`.`Diets` (`diet_id`, `name`, `description`, `restrictions`) VALUES
 (1, 'Vegan',       'Excludes all animal products including dairy and eggs',          'No meat, poultry, seafood, dairy, or eggs'),
 (2, 'Vegetarian',  'Excludes meat and seafood but may include dairy and eggs',       'No meat, poultry, or seafood'),
 (3, 'Gluten-Free', 'Excludes gluten-containing grains for medical or dietary needs', 'No wheat, barley, rye, or gluten-containing ingredients'),
@@ -69,7 +69,7 @@ INSERT INTO `mydb`.`Diets` (`diet_id`, `name`, `description`, `restrictions`) VA
 -- -----------------------------------------------------
 -- Ingredients (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Ingredients` (`ingredient_id`, `name`, `canonical_unit`) VALUES
+INSERT INTO `foodfight_db`.`Ingredients` (`ingredient_id`, `name`, `canonical_unit`) VALUES
 (1, 'All-Purpose Flour', 'g'),
 (2, 'Eggs',              'whole'),
 (3, 'Butter',            'g'),
@@ -84,7 +84,7 @@ INSERT INTO `mydb`.`Ingredients` (`ingredient_id`, `name`, `canonical_unit`) VAL
 -- -----------------------------------------------------
 -- Allergens (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Allergens` (`allergen_id`, `name`, `severity`) VALUES
+INSERT INTO `foodfight_db`.`Allergens` (`allergen_id`, `name`, `severity`) VALUES
 (1, 'Gluten',      'High'),
 (2, 'Dairy',       'Medium'),
 (3, 'Eggs',        'Medium'),
@@ -97,7 +97,7 @@ INSERT INTO `mydb`.`Allergens` (`allergen_id`, `name`, `severity`) VALUES
 -- -----------------------------------------------------
 -- Roles (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Roles` (`role_id`, `name`, `description`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Roles` (`role_id`, `name`, `description`, `created_at`) VALUES
 (1, 'admin',     'Full access to all system features and settings',    '2024-01-01 00:00:00'),
 (2, 'moderator', 'Can manage content and users but not system config', '2024-01-01 00:00:00'),
 (3, 'member',    'Standard registered user with default permissions',  '2024-01-01 00:00:00'),
@@ -106,7 +106,7 @@ INSERT INTO `mydb`.`Roles` (`role_id`, `name`, `description`, `created_at`) VALU
 -- -----------------------------------------------------
 -- Actions (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Actions` (`action_id`, `code`, `description`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Actions` (`action_id`, `code`, `description`, `created_at`) VALUES
 (1, 'recipe.create',  'Create a new recipe',              '2024-01-01 00:00:00'),
 (2, 'recipe.delete',  'Delete any recipe',                '2024-01-01 00:00:00'),
 (3, 'comment.delete', 'Delete any comment',               '2024-01-01 00:00:00'),
@@ -117,7 +117,7 @@ INSERT INTO `mydb`.`Actions` (`action_id`, `code`, `description`, `created_at`) 
 -- -----------------------------------------------------
 -- ScoringRules (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`ScoringRules` (`scoring_rule_id`, `action_name`, `game_type`, `points`, `description`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`ScoringRules` (`scoring_rule_id`, `action_name`, `game_type`, `points`, `description`, `created_at`) VALUES
 (1, 'submit_recipe',  'cookoff',   10, 'Points for submitting a recipe entry',        '2024-01-01 00:00:00'),
 (2, 'receive_vote',   'cookoff',    5, 'Points for each vote received on submission', '2024-01-01 00:00:00'),
 (3, 'win_round',      'duel',      25, 'Points for winning a duel round',             '2024-01-01 00:00:00'),
@@ -127,7 +127,7 @@ INSERT INTO `mydb`.`ScoringRules` (`scoring_rule_id`, `action_name`, `game_type`
 -- -----------------------------------------------------
 -- Achievements (no FKs)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Achievements` (`achievement_id`, `code`, `name`, `description`, `points`) VALUES
+INSERT INTO `foodfight_db`.`Achievements` (`achievement_id`, `code`, `name`, `description`, `points`) VALUES
 (1, 'FIRST_RECIPE',    'First Recipe',      'Published your very first recipe',            10),
 (2, 'RECIPE_10',       'Prolific Cook',     'Published 10 or more recipes',                50),
 (3, 'FIRST_WIN',       'First Victory',     'Won your first game or challenge',            25),
@@ -138,7 +138,7 @@ INSERT INTO `mydb`.`Achievements` (`achievement_id`, `code`, `name`, `descriptio
 -- -----------------------------------------------------
 -- Users (no FKs to other tables)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Users` (`user_id`, `username`, `email`, `password`, `profile_image_url`, `display_name`, `first_name`, `last_name`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Users` (`user_id`, `username`, `email`, `password`, `profile_image_url`, `display_name`, `first_name`, `last_name`, `created_at`) VALUES
 (1, 'chefmaria',   'maria@example.com',   'hashed_pw_1', 'https://cdn.example.com/avatars/1.jpg', 'Chef Maria',   'Maria',   'Garcia',   '2024-01-10 09:00:00'),
 (2, 'cookerjohn',  'john@example.com',    'hashed_pw_2', 'https://cdn.example.com/avatars/2.jpg', 'Cooker John',  'John',    'Smith',    '2024-01-11 10:00:00'),
 (3, 'foodielisa',  'lisa@example.com',    'hashed_pw_3', 'https://cdn.example.com/avatars/3.jpg', 'Foodie Lisa',  'Lisa',    'Chen',     '2024-01-12 11:00:00'),
@@ -149,7 +149,7 @@ INSERT INTO `mydb`.`Users` (`user_id`, `username`, `email`, `password`, `profile
 -- -----------------------------------------------------
 -- Accounts (FK: Users)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Accounts` (`account_id`, `user_id`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Accounts` (`account_id`, `user_id`, `created_at`) VALUES
 (1, 1, '2024-01-10 09:01:00'),
 (2, 2, '2024-01-11 10:01:00'),
 (3, 3, '2024-01-12 11:01:00'),
@@ -160,13 +160,13 @@ INSERT INTO `mydb`.`Accounts` (`account_id`, `user_id`, `created_at`) VALUES
 -- -----------------------------------------------------
 -- Admins (FK: Users)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Admins` (`user_id`, `granted_at`, `granted_by`) VALUES
+INSERT INTO `foodfight_db`.`Admins` (`user_id`, `granted_at`, `granted_by`) VALUES
 (6, '2024-01-01 00:00:00', NULL);
 
 -- -----------------------------------------------------
 -- Friendships (FK: Users)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Friendships` (`user_id_a`, `user_id_b`, `status`, `created_at`, `accepted_at`) VALUES
+INSERT INTO `foodfight_db`.`Friendships` (`user_id_a`, `user_id_b`, `status`, `created_at`, `accepted_at`) VALUES
 (1, 2, 'accepted', '2024-01-15 10:00:00', '2024-01-15 12:00:00'),
 (1, 3, 'accepted', '2024-01-16 10:00:00', '2024-01-16 11:00:00'),
 (2, 4, 'accepted', '2024-01-17 10:00:00', '2024-01-17 14:00:00'),
@@ -176,14 +176,14 @@ INSERT INTO `mydb`.`Friendships` (`user_id_a`, `user_id_b`, `status`, `created_a
 -- -----------------------------------------------------
 -- Blocks (FK: Users)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Blocks` (`requester_id`, `target_id`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Blocks` (`requester_id`, `target_id`, `created_at`) VALUES
 (1, 4, '2024-02-01 10:00:00'),
 (3, 6, '2024-02-02 11:00:00');
 
 -- -----------------------------------------------------
 -- Logins (FK: Accounts)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Logins` (`login_id`, `user_id`, `account_id`, `logged_in_at`, `is_active`) VALUES
+INSERT INTO `foodfight_db`.`Logins` (`login_id`, `user_id`, `account_id`, `logged_in_at`, `is_active`) VALUES
 (1, 1, 1, '2024-03-01 08:00:00', 0),
 (2, 1, 1, '2024-03-05 09:00:00', 1),
 (3, 2, 2, '2024-03-01 10:00:00', 0),
@@ -195,7 +195,7 @@ INSERT INTO `mydb`.`Logins` (`login_id`, `user_id`, `account_id`, `logged_in_at`
 -- -----------------------------------------------------
 -- Notifications (FK: Users, NotificationTypes)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Notifications` (`notification_id`, `user_id`, `notification_type_id`, `is_read`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Notifications` (`notification_id`, `user_id`, `notification_type_id`, `is_read`, `created_at`) VALUES
 (1, 1, 2, 1, '2024-03-05 10:00:00'),
 (2, 2, 1, 0, '2024-03-06 11:00:00'),
 (3, 3, 3, 0, '2024-03-07 12:00:00'),
@@ -205,7 +205,7 @@ INSERT INTO `mydb`.`Notifications` (`notification_id`, `user_id`, `notification_
 -- -----------------------------------------------------
 -- Recipes (FK: Users, Cuisine, Course, Diet)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Recipes` (`recipe_id`, `user_id`, `title`, `description`, `prep_time_minutes`, `cook_time_minutes`, `serves`, `created_at`, `cuisine_id`, `course_id`, `diet_id`) VALUES
+INSERT INTO `foodfight_db`.`Recipes` (`recipe_id`, `user_id`, `title`, `description`, `prep_time_minutes`, `cook_time_minutes`, `serves`, `created_at`, `cuisine_id`, `course_id`, `diet_id`) VALUES
 (1, 1, 'Spaghetti Carbonara',    'Classic Roman pasta with eggs, cheese, pancetta and pepper',   15, 20, 4, '2024-02-01 10:00:00', 1, 4, NULL),
 (2, 2, 'Chicken Tikka Masala',   'Tender chicken in a rich, spiced tomato cream sauce',          20, 40, 4, '2024-02-02 11:00:00', 4, 4, NULL),
 (3, 3, 'Vegan Buddha Bowl',      'Wholesome bowl with roasted vegetables, grains and tahini',    15, 25, 2, '2024-02-03 12:00:00', 7, 4, 1),
@@ -217,7 +217,7 @@ INSERT INTO `mydb`.`Recipes` (`recipe_id`, `user_id`, `title`, `description`, `p
 -- -----------------------------------------------------
 -- AllergenComponents (FK: Ingredients, Allergens)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`AllergenComponents` (`ingredient_id`, `allergen_id`, `notes`) VALUES
+INSERT INTO `foodfight_db`.`AllergenComponents` (`ingredient_id`, `allergen_id`, `notes`) VALUES
 (1, 1, 'Wheat flour contains gluten'),
 (2, 3, 'Whole eggs are an allergen'),
 (3, 2, 'Butter is a dairy product'),
@@ -226,7 +226,7 @@ INSERT INTO `mydb`.`AllergenComponents` (`ingredient_id`, `allergen_id`, `notes`
 -- -----------------------------------------------------
 -- RecipeIngredients (FK: Ingredients, Recipes)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`RecipeIngredients` (`ingredient_id`, `recipe_id`, `quantity`, `unit`) VALUES
+INSERT INTO `foodfight_db`.`RecipeIngredients` (`ingredient_id`, `recipe_id`, `quantity`, `unit`) VALUES
 (2, 1, 4,    'whole'),
 (9, 1, 1,    'tsp'),
 (10,1, 0.5,  'tsp'),
@@ -241,7 +241,7 @@ INSERT INTO `mydb`.`RecipeIngredients` (`ingredient_id`, `recipe_id`, `quantity`
 -- -----------------------------------------------------
 -- Likes (FK: Users, Recipes)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Likes` (`user_id`, `recipe_id`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Likes` (`user_id`, `recipe_id`, `created_at`) VALUES
 (2, 1, '2024-02-10 10:00:00'),
 (3, 1, '2024-02-11 11:00:00'),
 (4, 1, '2024-02-12 12:00:00'),
@@ -253,7 +253,7 @@ INSERT INTO `mydb`.`Likes` (`user_id`, `recipe_id`, `created_at`) VALUES
 -- -----------------------------------------------------
 -- Comments (FK: Comments self-ref, Recipes, Users)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Comments` (`comment_id`, `parent_comment_id`, `recipe_id`, `user_id`, `content`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Comments` (`comment_id`, `parent_comment_id`, `recipe_id`, `user_id`, `content`, `created_at`) VALUES
 (1, NULL, 1, 2, 'Amazing recipe! My family loved it.',          '2024-02-15 10:00:00'),
 (2, NULL, 1, 3, 'I added extra pepper, turned out great!',      '2024-02-15 11:00:00'),
 (3, 1,    1, 1, 'So glad your family enjoyed it, thank you!',   '2024-02-15 12:00:00'),
@@ -264,7 +264,7 @@ INSERT INTO `mydb`.`Comments` (`comment_id`, `parent_comment_id`, `recipe_id`, `
 -- -----------------------------------------------------
 -- Collections (FK: Users)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Collections` (`collection_id`, `account_id`, `name`, `description`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Collections` (`collection_id`, `account_id`, `name`, `description`, `created_at`) VALUES
 (1, 1, 'Italian Favorites',  'My favorite Italian recipes',          '2024-03-01 10:00:00'),
 (2, 2, 'Quick Weeknight',    'Recipes I can make in under 30 min',   '2024-03-02 11:00:00'),
 (3, 3, 'Plant Based',        'Vegan and vegetarian recipes I love',  '2024-03-03 12:00:00'),
@@ -273,7 +273,7 @@ INSERT INTO `mydb`.`Collections` (`collection_id`, `account_id`, `name`, `descri
 -- -----------------------------------------------------
 -- CollectedRecipes (FK: Collections, Recipes)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`CollectedRecipes` (`collection_id`, `recipe_id`, `added_at`) VALUES
+INSERT INTO `foodfight_db`.`CollectedRecipes` (`collection_id`, `recipe_id`, `added_at`) VALUES
 (1, 1, '2024-03-05 10:00:00'),
 (1, 6, '2024-03-05 10:05:00'),
 (2, 6, '2024-03-06 11:00:00'),
@@ -284,7 +284,7 @@ INSERT INTO `mydb`.`CollectedRecipes` (`collection_id`, `recipe_id`, `added_at`)
 -- -----------------------------------------------------
 -- RecipeHashtags (FK: Recipes, HashTags)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`RecipeHashtags` (`recipe_id`, `hashtag_id`) VALUES
+INSERT INTO `foodfight_db`.`RecipeHashtags` (`recipe_id`, `hashtag_id`) VALUES
 (1, 1),
 (2, 6),
 (3, 2),
@@ -297,7 +297,7 @@ INSERT INTO `mydb`.`RecipeHashtags` (`recipe_id`, `hashtag_id`) VALUES
 -- Multimedia (FK: Recipes)
 -- submission_id and cook_log_id back-filled after
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Multimedia` (`multimedia_id`, `recipe_id`, `submission_id`, `cook_log_id`, `file_url`, `mime_type`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Multimedia` (`multimedia_id`, `recipe_id`, `submission_id`, `cook_log_id`, `file_url`, `mime_type`, `created_at`) VALUES
 (1, 1, NULL, NULL, 'https://cdn.example.com/media/carbonara.jpg',    'image/jpeg', '2024-02-01 10:30:00'),
 (2, 2, NULL, NULL, 'https://cdn.example.com/media/tikka.jpg',        'image/jpeg', '2024-02-02 11:30:00'),
 (3, 3, NULL, NULL, 'https://cdn.example.com/media/buddha.jpg',       'image/jpeg', '2024-02-03 12:30:00'),
@@ -309,7 +309,7 @@ INSERT INTO `mydb`.`Multimedia` (`multimedia_id`, `recipe_id`, `submission_id`, 
 -- -----------------------------------------------------
 -- Images (FK: Multimedia — image rows only)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Images` (`multimedia_id`, `alt_text`) VALUES
+INSERT INTO `foodfight_db`.`Images` (`multimedia_id`, `alt_text`) VALUES
 (1, 'Bowl of spaghetti carbonara with crispy pancetta'),
 (2, 'Chicken tikka masala served with basmati rice'),
 (3, 'Colorful vegan buddha bowl with tahini dressing'),
@@ -320,13 +320,13 @@ INSERT INTO `mydb`.`Images` (`multimedia_id`, `alt_text`) VALUES
 -- -----------------------------------------------------
 -- Videos (FK: Multimedia — video rows only)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Videos` (`multimedia_id`, `thumbnail_url`) VALUES
+INSERT INTO `foodfight_db`.`Videos` (`multimedia_id`, `thumbnail_url`) VALUES
 (4, 'https://cdn.example.com/thumbnails/bbqribs_thumb.jpg');
 
 -- -----------------------------------------------------
 -- Games (FK: Recipes)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Games` (`game_id`, `recipe_id`, `name`, `type`, `start_at`, `end_at`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Games` (`game_id`, `recipe_id`, `name`, `type`, `start_at`, `end_at`, `created_at`) VALUES
 (1, 1, 'Pasta Showdown',      'cookoff',   '2024-03-01 00:00:00', '2024-03-07 23:59:59', '2024-02-25 10:00:00'),
 (2, 3, 'Vegan Challenge',     'challenge', '2024-03-10 00:00:00', '2024-03-17 23:59:59', '2024-03-05 10:00:00'),
 (3, 4, 'BBQ Duel',            'duel',      '2024-03-15 00:00:00', '2024-03-15 23:59:59', '2024-03-12 10:00:00'),
@@ -335,44 +335,44 @@ INSERT INTO `mydb`.`Games` (`game_id`, `recipe_id`, `name`, `type`, `start_at`, 
 -- -----------------------------------------------------
 -- CookOffs (FK: Games)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`CookOffs` (`game_id`, `rules_text`, `min_submissions`) VALUES
+INSERT INTO `foodfight_db`.`CookOffs` (`game_id`, `rules_text`, `min_submissions`) VALUES
 (1, 'Submit your best pasta dish. Judged on presentation, taste description, and creativity.', 3),
 (4, 'Submit a spiced main course dish. Minimum 3 entries required to proceed.',                3);
 
 -- -----------------------------------------------------
 -- Duels (FK: Games)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Duels` (`game_id`, `max_participants`) VALUES
+INSERT INTO `foodfight_db`.`Duels` (`game_id`, `max_participants`) VALUES
 (3, 2);
 
 -- -----------------------------------------------------
 -- Challenges (FK: Games, ScoringRules)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Challenges` (`game_id`, `begin_at`, `end_at`, `target_condition`, `target_count`, `scoring_rule_id`) VALUES
+INSERT INTO `foodfight_db`.`Challenges` (`game_id`, `begin_at`, `end_at`, `target_condition`, `target_count`, `scoring_rule_id`) VALUES
 (2, '2024-03-10 00:00:00', '2024-03-17 23:59:59', 'Cook a vegan recipe each day', 7, 4);
 
 -- -----------------------------------------------------
 -- Invites (FK: Users) — game_id back-filled after PvpGames
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Invites` (`invite_id`, `sender_id`, `receiver_id`, `game_id`, `status`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Invites` (`invite_id`, `sender_id`, `receiver_id`, `game_id`, `status`, `created_at`) VALUES
 (1, 2, 4, NULL, 'accepted', '2024-03-12 09:00:00'),
 (2, 1, 3, NULL, 'pending',  '2024-03-20 10:00:00');
 
 -- -----------------------------------------------------
 -- PvpGames (FK: Invites)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`PvpGames` (`pvp_game_id`, `invite_id`, `type`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`PvpGames` (`pvp_game_id`, `invite_id`, `type`, `created_at`) VALUES
 (1, 1, 'duel',    '2024-03-12 10:00:00'),
 (2, 2, 'cookoff', '2024-03-20 11:00:00');
 
 -- Back-fill game_id in Invites
-UPDATE `mydb`.`Invites` SET `game_id` = 1 WHERE `invite_id` = 1;
-UPDATE `mydb`.`Invites` SET `game_id` = 2 WHERE `invite_id` = 2;
+UPDATE `foodfight_db`.`Invites` SET `game_id` = 1 WHERE `invite_id` = 1;
+UPDATE `foodfight_db`.`Invites` SET `game_id` = 2 WHERE `invite_id` = 2;
 
 -- -----------------------------------------------------
 -- Participants (FK: Users, Games)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Participants` (`participant_id`, `game_id`, `user_id`, `joined_at`) VALUES
+INSERT INTO `foodfight_db`.`Participants` (`participant_id`, `game_id`, `user_id`, `joined_at`) VALUES
 (1, 1, 1, '2024-03-01 08:00:00'),
 (2, 1, 2, '2024-03-01 09:00:00'),
 (3, 1, 3, '2024-03-01 10:00:00'),
@@ -385,7 +385,7 @@ INSERT INTO `mydb`.`Participants` (`participant_id`, `game_id`, `user_id`, `join
 -- -----------------------------------------------------
 -- Submissions (FK: Participants, Games, Multimedia)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Submissions` (`submission_id`, `participant_id`, `game_id`, `multimedia_id`, `score`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`Submissions` (`submission_id`, `participant_id`, `game_id`, `multimedia_id`, `score`, `created_at`) VALUES
 (1, 1, 1, 1,    0,  '2024-03-03 12:00:00'),
 (2, 2, 1, 2,    0,  '2024-03-04 13:00:00'),
 (3, 3, 1, 3,    0,  '2024-03-05 14:00:00'),
@@ -393,12 +393,12 @@ INSERT INTO `mydb`.`Submissions` (`submission_id`, `participant_id`, `game_id`, 
 (5, 6, 3, NULL, 0,  '2024-03-15 11:00:00');
 
 -- Back-fill submission_id in Multimedia
-UPDATE `mydb`.`Multimedia` SET `submission_id` = 4 WHERE `multimedia_id` = 6;
+UPDATE `foodfight_db`.`Multimedia` SET `submission_id` = 4 WHERE `multimedia_id` = 6;
 
 -- -----------------------------------------------------
 -- Votes (FK: Participants, Submissions)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`Votes` (`participant_id`, `submission_id`, `value`, `voted_at`) VALUES
+INSERT INTO `foodfight_db`.`Votes` (`participant_id`, `submission_id`, `value`, `voted_at`) VALUES
 (2, 1, 1, '2024-03-06 10:00:00'),
 (3, 1, 1, '2024-03-06 11:00:00'),
 (1, 2, 1, '2024-03-06 12:00:00'),
@@ -409,7 +409,7 @@ INSERT INTO `mydb`.`Votes` (`participant_id`, `submission_id`, `value`, `voted_a
 -- -----------------------------------------------------
 -- UserAchievements (FK: Users, Achievements)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`UserAchievements` (`user_id`, `achievement_id`, `earned_at`) VALUES
+INSERT INTO `foodfight_db`.`UserAchievements` (`user_id`, `achievement_id`, `earned_at`) VALUES
 (1, 1, '2024-02-01 10:30:00'),
 (1, 2, '2024-02-07 16:30:00'),
 (2, 1, '2024-02-02 11:30:00'),
@@ -420,7 +420,7 @@ INSERT INTO `mydb`.`UserAchievements` (`user_id`, `achievement_id`, `earned_at`)
 -- -----------------------------------------------------
 -- CookLog (FK: Users, Recipes, Multimedia)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`CookLogs` (`account_id`, `recipe_id`, `multimedia_id`, `first_cooked_at`, `last_cooked_at`, `cook_count`) VALUES
+INSERT INTO `foodfight_db`.`CookLogs` (`account_id`, `recipe_id`, `multimedia_id`, `first_cooked_at`, `last_cooked_at`, `cook_count`) VALUES
 (1, 1, NULL, '2024-02-01 18:00:00', '2024-03-15 19:00:00', 5),
 (2, 2, 7,    '2024-02-10 18:00:00', '2024-03-20 19:00:00', 3),
 (3, 3, NULL, '2024-02-15 18:00:00', '2024-03-25 19:00:00', 4),
@@ -428,12 +428,12 @@ INSERT INTO `mydb`.`CookLogs` (`account_id`, `recipe_id`, `multimedia_id`, `firs
 (5, 5, NULL, '2024-02-25 18:00:00', '2024-03-10 19:00:00', 2);
 
 -- Back-fill cook_log_id in Multimedia
-UPDATE `mydb`.`Multimedia` SET `cook_log_id` = 2 WHERE `multimedia_id` = 7;
+UPDATE `foodfight_db`.`Multimedia` SET `cook_log_id` = 2 WHERE `multimedia_id` = 7;
 
 -- -----------------------------------------------------
 -- UserRoles (FK: Users, Roles)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`UserRoles` (`user_id`, `role_id`, `granted_at`, `granted_by`) VALUES
+INSERT INTO `foodfight_db`.`UserRoles` (`user_id`, `role_id`, `granted_at`, `granted_by`) VALUES
 (6, 1, '2024-01-01 00:00:00', NULL),
 (1, 3, '2024-01-10 09:05:00', 6),
 (2, 3, '2024-01-11 10:05:00', 6),
@@ -444,7 +444,7 @@ INSERT INTO `mydb`.`UserRoles` (`user_id`, `role_id`, `granted_at`, `granted_by`
 -- -----------------------------------------------------
 -- RolePermissions (FK: Roles, Actions)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`RolePermissions` (`role_id`, `action_id`, `is_enabled`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`RolePermissions` (`role_id`, `action_id`, `is_enabled`, `created_at`) VALUES
 (1, 1, 1, '2024-01-01 00:00:00'),
 (1, 2, 1, '2024-01-01 00:00:00'),
 (1, 3, 1, '2024-01-01 00:00:00'),
@@ -458,7 +458,7 @@ INSERT INTO `mydb`.`RolePermissions` (`role_id`, `action_id`, `is_enabled`, `cre
 -- -----------------------------------------------------
 -- AuditLogs (FK: Users, Actions)
 -- -----------------------------------------------------
-INSERT INTO `mydb`.`AuditLogs` (`audit_id`, `user_id`, `action_id`, `event_type`, `payload`, `ip_address`, `created_at`) VALUES
+INSERT INTO `foodfight_db`.`AuditLogs` (`audit_id`, `user_id`, `action_id`, `event_type`, `payload`, `ip_address`, `created_at`) VALUES
 (1, 1, 1, 'recipe.created',  '{"recipe_id": 1, "title": "Spaghetti Carbonara"}', '192.168.1.1', '2024-02-01 10:00:00'),
 (2, 2, 1, 'recipe.created',  '{"recipe_id": 2, "title": "Chicken Tikka Masala"}','192.168.1.2', '2024-02-02 11:00:00'),
 (3, 6, 4, 'user.banned',     '{"target_user_id": 4}',                            '192.168.1.6', '2024-02-10 09:00:00'),

@@ -3,7 +3,7 @@
    Business Requirements Implementation
 */
 
-USE mydb;
+USE foodfight_db;
 
 DELIMITER $$
 
