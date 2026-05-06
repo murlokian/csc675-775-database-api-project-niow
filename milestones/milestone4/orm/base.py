@@ -9,11 +9,9 @@ class Base:
 
     # This flag is used to determine whether to update() or insert()
     # when saving
-    _is_new = True
 
     def __init__(self, **kwargs):
         """Initialize model instance with attributes."""
-        self._is_new = True
         for key, value in kwargs.items():
             setattr(self, key, value)
 
@@ -28,9 +26,15 @@ class Base:
         # distinguish between INSERTING a new entry or UPDATING one
         # check if PK is in dictionary and NOTNULL --> UPDATE if so
 
-        if self._is_new:
-            return self._insert()
-        return self._update()
+        pk = self.primary_key()
+        pk_value = getattr(self, pk, None)
+
+        if pk and pk_value is not None:
+            existing = self.__class__.get(pk_value)
+            if existing:
+                return self._update()
+
+        return self._insert()
 
     def _insert(self):
         """Insert the current instance into the database.
@@ -52,14 +56,11 @@ class Base:
         # convert attribute array into one string where they are delimited by a comma
 
         for name, column in columns.items():
+
             value = getattr(self, name, None)
 
-            # Let MySQL generate the PK for auto_increment columns
-            if column.auto_increment and (value is None or isinstance(value, Column)):
+            if column.auto_increment and value is None:
                 continue
-
-            if isinstance(value, Column):
-                value = None
 
             attributes.append(name)
             values.append(value)
@@ -80,8 +81,9 @@ class Base:
             cursor.execute(query, values)
             connection.commit()
 
-            if pk and getattr(self, pk, None) is None:
-                setattr(self, pk, cursor.lastrowid)
+            pk_column = columns.get(pk)
+            if pk and pk_column and pk_column.auto_increment:
+                setattr(self, pk, cursor.lastrowid)  # routes through Column.__set__ correctly
 
             self.is_new = False
             return self

@@ -11,6 +11,21 @@ SUPPORTED_TYPES = {
 }
 
 class Column:
+
+    # __set_name__(), __get__(), and __set__() convert Column into a data descriptor
+    # This fixes issues with columns leaking into outputs from Base and needing to add checks everywhere
+    def __set_name__(self, owner, name):
+        self.name = name
+        self.private_name = f"_col_{name}"  # e.g. _col_user_id
+
+    def __get__(self, instance, owner):
+        if instance is None:
+            return self  # class-level access: User.user_id -> Column object
+        return instance.__dict__.get(self.private_name)  # instance access: user.user_id -> value
+
+    def __set__(self, instance, value):
+        instance.__dict__[self.private_name] = value  # user.user_id = 5 -> instance._col_user_id = 5
+
     def __init__(self, column_type, primary_key=False, nullable=True, unique=False, foreign_key=None, default=None, on_delete=None, on_update=None, auto_increment=False):
         self.type = column_type
         self.primary_key = primary_key
