@@ -37,18 +37,6 @@ def _hash_password(plain: str) -> str:
 def _check_password(plain: str, hashed: str) -> bool:
     return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
 
-def _generate_id(model) -> int:
-    """
-    Generates a random ID that doesn't already exist in the table.
-    Prevents IDOR attacks by making IDs non-sequential and unguessable.
-    """
-    pk = model.primary_key()
-    existing_ids = {getattr(r, pk) for r in model.all()}
-
-    while True:
-        candidate = random.randint(100000, 999999999)
-        if candidate not in existing_ids:
-            return candidate
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -112,7 +100,6 @@ def create_user(
 
     # --- Persist ---
     user = User(
-        user_id=_generate_id(User),
         username=username,
         email=email,
         password=_hash_password(password),  # never store plain text
@@ -120,7 +107,7 @@ def create_user(
         last_name=last_name,
         display_name=display_name or username,  # sensible default
         profile_image_url=profile_image_url,
-        created_at=datetime.utcnow(),  # UTC, not local time
+        created_at=datetime.now()
     )
 
     user.save()
