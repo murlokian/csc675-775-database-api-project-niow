@@ -2,11 +2,12 @@
 
 Milo Pesce Ares
 - Went back and fixed schema.sql and inserts.sql
-- Fixed table name mismatch
+- Fixed table name mismatch in models
+- Converted columns.py to data descriptor
 - Set up testing environment
-- all API services files
-- tests for services
-  - Updated db name
+- auth.py & test_auth.py
+- recipes.py & test_recipes.py
+- Updated db name
 
 Elijah Waterman
 - migrations.py
@@ -14,10 +15,12 @@ Elijah Waterman
 
 Rosa Melton
 - models.py
+- domains.py & test_domains.py
 - fixing business rules .sql and the doc
 
 Patricia Ann Payumo
 - base.py
+  - Added composite key support
 - starting relations.py
 
 Boshra Alzindeni
