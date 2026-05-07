@@ -3,7 +3,7 @@ test_connection.py
 ========
 This just has a db connection test that checks your db is loaded with schema
 
-DON'T FORGET TO RUN business_rules.sql AND inserts.sql TO INTERACT PROPERLY WITH DB
+DON'T FORGET TO RUN schema.sql AND business-rules.sql TO INTERACT PROPERLY WITH DB
 """
 
 # This file is to perform tests to models such as getting a record, inserting, updating ...
