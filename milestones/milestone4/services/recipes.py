@@ -37,7 +37,6 @@ def _get_recipe_or_raise(recipe_id: int) -> Recipe:
 
 def create_recipe(
     login_id: int,
-    user_id: int,
     title: str,
     description: str = None,
     cuisine_id: int = None,
