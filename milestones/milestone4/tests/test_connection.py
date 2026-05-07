@@ -1,5 +1,5 @@
 """
-tests_connection.py
+test_connection.py
 ========
 This just has a db connection test that checks your db is loaded with schema
 

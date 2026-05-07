@@ -1,5 +1,5 @@
 """
-tests_services.py
+test_services.py
 =================
 Tests for the service layer (services/auth.py).
 Each test class corresponds to one service function.

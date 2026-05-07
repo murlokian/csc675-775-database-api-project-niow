@@ -1,5 +1,5 @@
 """
-tests_models.py
+test_models.py
 ===============
 Tests for the model layer (models/models.py).
 Each test class corresponds to one model.

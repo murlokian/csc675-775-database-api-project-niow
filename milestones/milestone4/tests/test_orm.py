@@ -1,5 +1,5 @@
 """
-tests_orm.py
+test_orm.py
 ============
 Tests for the ORM layer (orm/base.py).
 Each test class corresponds to one ORM method.
