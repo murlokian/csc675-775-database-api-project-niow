@@ -21,16 +21,16 @@ class MySQL:
         Raises:
             mysql.connector.Error: If there is an error during connection
         """
-        """ 
-        TODO - create .env to populate following variables
-        """
-        connection = mysql.connector.connect(
-            host=os.getenv("DB_HOST"),
-            user=os.getenv("DB_USER"),
-            password=os.getenv("DB_PASSWORD"),
-            database=os.getenv("DB_NAME"),
-            autocommit=True
-        )
+        try:
+            connection = mysql.connector.connect(
+                host=os.getenv("DB_HOST"),
+                user=os.getenv("DB_USER"),
+                password=os.getenv("DB_PASSWORD"),
+                database=os.getenv("DB_NAME"),
+                autocommit=True
+            )
+        except mysql.connector.Error as e:
+            raise RuntimeError(f"Database connection failed: {e}")
 
         # Return rows as dictionaries (not tuples), which allows key-based access to column values
         # dictionaries are like hash maps

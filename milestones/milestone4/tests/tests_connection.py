@@ -33,9 +33,13 @@ from orm.db_connectors import MySQL
 class TestDatabaseConnection(unittest.TestCase):
 
     def test_connection(self):
-        self.assertRaises(mysql.connector.Error, lambda: MySQL.instance(), "Could not connect to db. Check your .env file")
+        connection, cursor = MySQL.instance()
+        self.assertIsNotNone(connection, "Could not connect to db. Check your .env file")
+        self.assertIsNotNone(cursor)
+        cursor.close()
+        connection.close()
 
-    def test_connection_missing_db(self):
+    def test_database_has_correct_schema(self):
         connection, cursor = MySQL.instance()
 
         cursor.execute("SELECT DATABASE();")
