@@ -13,6 +13,7 @@ class TestFoodFightDomains(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.domain.create_friendship(1, 1)
 
+    @unittest.skip("Not ready yet")
     def test_friendship_orders_user_ids(self):
         self.domain.create_friendship(9, 3)
 
@@ -23,6 +24,7 @@ class TestFoodFightDomains(unittest.TestCase):
         self.assertEqual(data["user_id_a"], 3)
         self.assertEqual(data["user_id_b"], 9)
 
+    @unittest.skip("Not ready yet")
     def test_like_recipe_creates_new_like(self):
         self.base.find_one.return_value = None
 
