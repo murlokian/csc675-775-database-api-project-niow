@@ -25,14 +25,21 @@ class Base:
 
         # distinguish between INSERTING a new entry or UPDATING one
         # check if PK is in dictionary and NOTNULL --> UPDATE if so
+        # supports both single-column and composite primary keys
 
-        pk = self.primary_key()
-        pk_value = getattr(self, pk, None)
+        pks = self.primary_keys()
 
-        if pk and pk_value is not None:
-            existing = self.__class__.get(pk_value)
-            if existing:
-                return self._update()
+        if pks:
+            pk_values = {
+                pk: getattr(self, pk, None)
+                for pk in pks
+            }
+
+            # Only try update if all PK values are present
+            if all(value is not None for value in pk_values.values()):
+                existing = self.__class__.get(pk_values)
+                if existing:
+                    return self._update()
 
         return self._insert()
 
@@ -109,15 +116,23 @@ class Base:
 
         table = self.table_descriptor()
         columns = self.columns()
-        pk = self.primary_key()
+        pks = self.primary_keys()
 
-        attributes = [name for name in columns if name != pk]
+        if not pks:
+            raise ValueError(f"{self.__class__.__name__} has no primary key defined.")
+
+        attributes = [name for name in columns if name not in pks]
+
+        if not attributes:
+            raise ValueError("No non-primary-key fields available to update.")
 
         set_clause = ", ".join([f"{attr} = %s" for attr in attributes])
-        values = [getattr(self, attr, None) for attr in attributes]
-        values.append(getattr(self, pk))
+        where_clause = " AND ".join([f"{pk} = %s" for pk in pks])
 
-        query = f"UPDATE {table} SET {set_clause} WHERE {pk} = %s"
+        values = [getattr(self, attr, None) for attr in attributes]
+        values.extend([getattr(self, pk) for pk in pks])
+
+        query = f"UPDATE {table} SET {set_clause} WHERE {where_clause}"
 
         connection, cursor = MySQL.instance()
 
@@ -137,7 +152,7 @@ class Base:
         # pass
 
     @classmethod
-    def get(cls, record_id):  # id shadows built-in name 'id'
+    def get(cls, *args, **kwargs):
         """Retrieve a record from the database by its ID.
 
             - Open a connection and cursor.
@@ -146,34 +161,30 @@ class Base:
             - Handle potential exceptions using `try`, `except`, and `finally` blocks.
         """
 
-        # SELECT * FROM <table> WHERE <pk> =
-        # ^^ SQL INJECTION ATTACK!
         table = cls.table_descriptor()
-        pk = cls.primary_key()
+        filters = cls._pk_filter_from_args(*args, **kwargs)
 
-        # query time :D
-        query = f"SELECT * FROM {table} WHERE {pk} = %s"
+        where_clause = " AND ".join([f"{column} = %s" for column in filters.keys()])
+        values = tuple(filters.values())
+
+        query = f"SELECT * FROM {table} WHERE {where_clause}"
 
         connection, cursor = MySQL.instance()
 
         try:
-            # exec the query and get any results
-            cursor.execute(query, (record_id,))
+            cursor.execute(query, values)
             result = cursor.fetchone()
             return cls(**result) if result else None
 
         except Exception as e:
-            # handle errors and any rollbacks needed to perform
             raise e
 
         finally:
-            # close connection/components to avoid memory leaks (IMPORTANT !!!!)
-            # because we're calling this try/fetch for EVERY method, create a function to handle this and call this
             cursor.close()
             connection.close()
 
     @classmethod
-    def delete(cls, record_id):  # id shadows built-in name 'id'
+    def delete(cls, *args, **kwargs):  # id shadows built-in name 'id'
         """Delete a record from the database by its ID.
 
             - Open a connection and cursor.
@@ -183,14 +194,17 @@ class Base:
         """
 
         table = cls.table_descriptor()
-        pk = cls.primary_key()
+        filters = cls._pk_filter_from_args(*args, **kwargs)
 
-        query = f"DELETE FROM {table} WHERE {pk} = %s"
+        where_clause = " AND ".join([f"{column} = %s" for column in filters.keys()])
+        values = tuple(filters.values())
+
+        query = f"DELETE FROM {table} WHERE {where_clause}"
 
         connection, cursor = MySQL.instance()
 
         try:
-            cursor.execute(query, (record_id,))
+            cursor.execute(query, values)
             connection.commit()
             return cursor.rowcount
 
@@ -203,6 +217,25 @@ class Base:
             connection.close()
 
         # pass
+
+    def destroy(self):
+        """
+        Delete this instance using its primary key values.
+
+        Supports both single-column and composite primary keys.
+        """
+        filters = {
+            pk: getattr(self, pk, None)
+            for pk in self.primary_keys()
+        }
+
+        if not filters:
+            raise ValueError(f"{self.__class__.__name__} has no primary key defined.")
+
+        if any(value is None for value in filters.values()):
+            raise ValueError("Cannot delete an instance with missing primary key values.")
+
+        return self.__class__.delete(filters)
 
     @classmethod
     def all(cls):
@@ -392,16 +425,68 @@ class Base:
         }
 
     @classmethod
+    def primary_keys(cls):
+        """
+        Return all primary key attribute names.
+
+        Supports both single-column and composite primary keys.
+        """
+        return [
+            name
+            for name, column in cls.columns().items()
+            if column.is_primary_key()
+        ]
+
+
+    @classmethod
     def primary_key(cls):
         """
         :return: the primary key attribute name, not the value.
                  for example student_id = 1, will return student_id, not the value 1
         """
-        columns = cls.columns()
-        for name, column in columns.items():
-            if column.is_primary_key():
-                return name
-        return None
+        keys = cls.primary_keys()
+        return keys[0] if keys else None
+
+    @classmethod
+    def _pk_filter_from_args(cls, *args, **kwargs):
+        """
+        Build a primary-key filter dictionary.
+
+        Supports:
+            Model.get(5)
+            Model.get(user_id=1, recipe_id=2)
+            Model.get({"user_id": 1, "recipe_id": 2})
+            Model.delete(1, 2)
+            Model.delete(user_id=1, recipe_id=2)
+            Model.delete({"user_id": 1, "recipe_id": 2})
+        """
+        pks = cls.primary_keys()
+
+        if not pks:
+            raise ValueError(f"{cls.__name__} has no primary key defined.")
+
+        # Case: get({"a": 1, "b": 2})
+        if len(args) == 1 and isinstance(args[0], dict):
+            filters = args[0]
+
+        # Case: get(1) for single PK, or get(1, 2) for composite PK
+        elif args:
+            if len(args) != len(pks):
+                raise ValueError(
+                    f"{cls.__name__} expects {len(pks)} primary key value(s): {pks}"
+                )
+            filters = dict(zip(pks, args))
+
+        # Case: get(user_id=1, recipe_id=2)
+        else:
+            filters = kwargs
+
+        missing = [pk for pk in pks if pk not in filters]
+        if missing:
+            raise ValueError(f"Missing primary key field(s): {missing}")
+
+        return {pk: filters[pk] for pk in pks}
+
 
     """
     TODO: (from ORM lecture)

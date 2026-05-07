@@ -311,9 +311,14 @@ def remove_ingredient_from_recipe(login_id: int, recipe_id: int, ingredient_id: 
 
     # TODO - Needs to delete the composite ID (recipe_id, ingredient_id),
     # but Base.delete() does not support that yet
-    RecipeIngredient.delete(record.ingredient_id)
-    return True
+    # RecipeIngredient.delete(record.ingredient_id)
+    # return True
 
+    RecipeIngredient.delete(
+        ingredient_id=record.ingredient_id,
+        recipe_id=record.recipe_id
+    )
+    return True
 
 # ---------------------------------------------------------------------------
 # Hashtags
