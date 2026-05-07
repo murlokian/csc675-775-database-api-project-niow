@@ -1,6 +1,6 @@
 """
-test_services.py
-=================
+test_auth.py
+============
 Tests for the service layer (services/auth.py).
 Each test class corresponds to one service function.
 
@@ -20,8 +20,8 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 
 from base import BaseUserTestCase, BaseLoginTestCase
-from services.auth import create_user, login_user, logout_user, get_user, delete_user
-from models.models import User, Login
+from services.auth import *
+from models.models import User, Login, Recipe, Ingredient, RecipeIngredient
 
 
 # ---------------------------------------------------------------------------

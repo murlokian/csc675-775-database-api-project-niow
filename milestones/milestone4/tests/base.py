@@ -13,8 +13,9 @@ To add a new base, follow the pattern of existing classes below.
 """
 
 import unittest
-from models.models import User
+from models.models import User, Ingredient
 from services.auth import create_user, login_user
+from services.recipes import create_recipe
 
 class BaseUserTestCase(unittest.TestCase):
 
@@ -54,5 +55,49 @@ class BaseLoginTestCase(BaseUserTestCase):
 
     def tearDown(self):
         # Logins with CASCADE on user_id are cleaned up when user is deleted
+        for user in User.all():
+            User.delete(user.user_id)
+
+
+class BaseRecipeTestCase(BaseLoginTestCase):
+    """
+    Extends BaseLoginTestCase by also creating a recipe before each test.
+    Useful for get_recipe, update_recipe, delete_recipe, tag_recipe tests.
+    """
+
+    default_recipe = dict(
+        title="Test Recipe",
+        description="A test recipe description",
+    )
+
+    def setUp(self):
+        super().setUp()
+        self.recipe = create_recipe(self.login.login_id, **self.default_recipe)
+
+    def tearDown(self):
+        # Recipes cascade from user deletion
+        for user in User.all():
+            User.delete(user.user_id)
+
+
+class BaseRecipeWithIngredientTestCase(BaseRecipeTestCase):
+    """
+    Extends BaseRecipeTestCase by also creating an ingredient before each test.
+    Useful for add/remove ingredient tests.
+    """
+
+    default_ingredient = dict(
+        name="Test Ingredient",
+    )
+
+    def setUp(self):
+        super().setUp()
+        self.ingredient = Ingredient(**self.default_ingredient)
+        self.ingredient.save()
+
+    def tearDown(self):
+        # Ingredients do not cascade from user deletion so must be cleaned up manually
+        for ingredient in Ingredient.all():
+            Ingredient.delete(ingredient.ingredient_id)
         for user in User.all():
             User.delete(user.user_id)

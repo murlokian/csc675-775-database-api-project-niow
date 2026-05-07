@@ -16,13 +16,9 @@ DON'T FORGET TO RUN schema.sql AND inserts.sql TO INTERACT PROPERLY WITH DB
 #     querying data via ORM methods,
 #     relationship loading and backreferences,
 #     and service-layer usage.
-#
-# Tests do not need to be formal unit tests, but they must be clear, meaningful, and free of errors.
 
 import sys
 import os
-
-import mysql.connector
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
