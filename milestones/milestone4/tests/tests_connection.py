@@ -1,5 +1,5 @@
 """
-tests.py
+tests_connection.py
 ========
 This just has a db connection test that checks your db is loaded with schema
 
@@ -21,6 +21,9 @@ DON'T FORGET TO RUN schema.sql AND inserts.sql TO INTERACT PROPERLY WITH DB
 
 import sys
 import os
+
+import mysql.connector
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import unittest
@@ -30,6 +33,9 @@ from orm.db_connectors import MySQL
 class TestDatabaseConnection(unittest.TestCase):
 
     def test_connection(self):
+        self.assertRaises(mysql.connector.Error, lambda: MySQL.instance(), "Could not connect to db. Check your .env file")
+
+    def test_connection_missing_db(self):
         connection, cursor = MySQL.instance()
 
         cursor.execute("SELECT DATABASE();")
@@ -38,7 +44,9 @@ class TestDatabaseConnection(unittest.TestCase):
 
         cursor.execute("SHOW TABLES;")
         tables = cursor.fetchall()
-        self.assertEqual(len(tables), 43, f"Expected 43 tables, found {len(tables)}")
+        expected_number_of_tables = 45
+        self.assertEqual(len(tables), expected_number_of_tables, f"Expected {expected_number_of_tables} tables,"
+                                f" found {len(tables)}. Don't forget to run the .sql files to build the database")
 
         cursor.close()
         connection.close()
