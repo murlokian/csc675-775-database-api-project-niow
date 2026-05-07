@@ -224,7 +224,7 @@ class Course(Base):
 class Recipe(Base):
     __tablename__ = "Recipes"
 
-    recipe_id = Column(Integer, primary_key=True, nullable=False)
+    recipe_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     # FKs
     user_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
