@@ -248,6 +248,7 @@ def get_user(user_id: int) -> User:
     if not user:
         raise RuntimeError(f"No user found with user_id={user_id}.")
 
+    user.password = None
     return user
 
 
