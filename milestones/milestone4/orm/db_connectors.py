@@ -1,17 +1,46 @@
 import mysql.connector
+from mysql.connector import pooling
 from dotenv import load_dotenv
 import os
+
+load_dotenv()
 
 # GRADER NOTE - using MySQL v9.6
 
 # Load environment variables from .env file
-load_dotenv()
 
 class MySQL:
+    _pool = None
+
+    @classmethod
+    def _get_pool(cls):
+        """
+        Creates the connection pool once and reuses it.
+        Called internally by instance() on first use.
+        """
+        if cls._pool is None:
+            try:
+                cls._pool = pooling.MySQLConnectionPool(
+                    pool_name="foodfight_pool",
+                    pool_size=5,
+                    pool_reset_session=True,
+                    host=os.getenv("DB_HOST"),
+                    user=os.getenv("DB_USER"),
+                    password=os.getenv("DB_PASSWORD"),
+                    database=os.getenv("DB_NAME"),
+                    # autocommit=True
+                )
+            except mysql.connector.Error as e:
+                raise RuntimeError(f"Failed to create connection pool: {e}")
+
+        return cls._pool
+
     @staticmethod
     def instance():
         """
-        Establishes and returns a connection and cursor to a MySQL database.
+        Returns a connection from the pool and a cursor.
+        The connection must still be closed after use — returning
+        it to the pool rather than destroying it.
 
         Returns:
             tuple: (connection, cursor) where:
@@ -19,21 +48,12 @@ class MySQL:
                 - cursor is a cursor object to execute SQL queries
 
         Raises:
-            mysql.connector.Error: If there is an error during connection
+            RuntimeError: If a connection cannot be obtained from the pool.
         """
         try:
-            connection = mysql.connector.connect(
-                host=os.getenv("DB_HOST"),
-                user=os.getenv("DB_USER"),
-                password=os.getenv("DB_PASSWORD"),
-                database=os.getenv("DB_NAME"),
-                autocommit=True
-            )
+            connection = MySQL._get_pool().get_connection()
         except mysql.connector.Error as e:
-            raise RuntimeError(f"Database connection failed: {e}")
+            raise RuntimeError(f"Failed to get connection from pool: {e}")
 
-        # Return rows as dictionaries (not tuples), which allows key-based access to column values
-        # dictionaries are like hash maps
         cursor = connection.cursor(dictionary=True)
-
         return connection, cursor
