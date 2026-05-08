@@ -3,19 +3,8 @@ test_connection.py
 ========
 This just has a db connection test that checks your db is loaded with schema
 
-DON'T FORGET TO RUN schema.sql AND business-rules.sql TO INTERACT PROPERLY WITH DB
+DON'T FORGET TO RUN schema.sql AND business-rules.sql in DataGrip TO INTERACT PROPERLY WITH DB
 """
-
-# This file is to perform tests to models such as getting a record, inserting, updating ...
-#
-# You must test your models and services using your own test scripts based on your ORM implementations
-#
-# Your tests should demonstrate:
-#     table creation from models,
-#     inserting and updating records,
-#     querying data via ORM methods,
-#     relationship loading and backreferences,
-#     and service-layer usage.
 
 import sys
 import os
@@ -29,9 +18,18 @@ from orm.db_connectors import MySQL
 class TestDatabaseConnection(unittest.TestCase):
 
     def test_connection(self):
-        connection, cursor = MySQL.instance()
-        self.assertIsNotNone(connection, "Could not connect to db. Check your .env file")
-        self.assertIsNotNone(cursor)
+        try:
+            connection, cursor = MySQL.instance()
+        except RuntimeError as e:
+            self.fail(
+                f"\n\nDatabase connection failed. Check your .env file.\n"
+                f"Make sure the following are set correctly:\n"
+                f"  DB_HOST, DB_USER, DB_PASSWORD, DB_NAME\n"
+                f"Error: {e}"
+            )
+
+        self.assertIsNotNone(connection, "Connection is None despite no error")
+        self.assertIsNotNone(cursor, "Cursor is None despite no error")
         cursor.close()
         connection.close()
 
