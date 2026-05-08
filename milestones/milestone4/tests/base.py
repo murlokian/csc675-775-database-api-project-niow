@@ -59,9 +59,9 @@ class BaseLoginTestCase(BaseUserTestCase):
             User.delete(user.user_id)
 
 
-class BaseRecipeTestCase(BaseLoginTestCase):
+class BaseRecipeTestCase(BaseUserTestCase):
     """
-    Extends BaseLoginTestCase by also creating a recipe before each test.
+    Extends BaseUserTestCase by also creating a user and recipe before each test.
     Useful for get_recipe, update_recipe, delete_recipe, tag_recipe tests.
     """
 
@@ -72,7 +72,8 @@ class BaseRecipeTestCase(BaseLoginTestCase):
 
     def setUp(self):
         super().setUp()
-        self.recipe = create_recipe(self.login.login_id, **self.default_recipe)
+        self.user = create_user(**self.default_user)
+        self.recipe = create_recipe(self.user.user_id, **self.default_recipe)
 
     def tearDown(self):
         # Recipes cascade from user deletion

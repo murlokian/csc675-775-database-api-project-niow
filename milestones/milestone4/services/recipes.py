@@ -14,8 +14,6 @@ Api calls for recipes
 from models.models import Recipe, RecipeIngredient, Ingredient, RecipeHashtag, Hashtag, User
 from datetime import datetime
 
-from services.auth import validate_session
-
 
 # ---------------------------------------------------------------------------
 # Private helpers
@@ -36,7 +34,7 @@ def _get_recipe_or_raise(recipe_id: int) -> Recipe:
 # ---------------------------------------------------------------------------
 
 def create_recipe(
-    login_id: int,
+    user_id: int,
     title: str,
     description: str = None,
     cuisine_id: int = None,
@@ -50,7 +48,7 @@ def create_recipe(
     Creates a new recipe and persists it to the database.
 
     Args:
-        login_id:           ID for the current login session.
+        user_id:            ID for the user
         title:              Title of the recipe.
         description:        Optional description of the recipe.
         cuisine_id:         Optional FK to Cuisines table.
@@ -67,8 +65,9 @@ def create_recipe(
         ValueError:  On missing or invalid input.
         RuntimeError: On DB errors.
     """
-    session = validate_session(login_id)
-    user_id = session.user_id
+    
+    if not User.get(user_id):
+        raise RuntimeError(f"No user found with user_id={user_id}.")
 
     title = title.strip() if title else ""
     if not title:
@@ -134,12 +133,11 @@ def get_recipes_by_user(user_id: int) -> list[Recipe]:
     return Recipe.query(user_id=user_id)
 
 
-def update_recipe(login_id: int, recipe_id: int, **fields) -> Recipe:
+def update_recipe(recipe_id: int, **fields) -> Recipe:
     """
     Updates one or more fields on an existing recipe.
 
     Args:
-        login_id: The ID for the current login session
         recipe_id: The ID of the recipe to update.
         **fields:  Keyword arguments matching Recipe column names and their new values.
 
@@ -154,18 +152,11 @@ def update_recipe(login_id: int, recipe_id: int, **fields) -> Recipe:
     if recipe_id is None:
         raise ValueError("recipe_id is required.")
 
-    if login_id is None:
-        raise ValueError("login_id is required.")
-
     recipe = _get_recipe_or_raise(recipe_id)
 
-    session = validate_session(login_id)
-    if session.user_id != recipe.user_id:
-        raise PermissionError("You can only update your own recipes.")
-
-    UPDATABLE_FIELDS = {"title", "description", "cuisine_id", "course_id",
+    updatable_fields = {"title", "description", "cuisine_id", "course_id",
                         "diet_id", "prep_time_minutes", "cook_time_minutes", "serves"}
-    invalid = set(fields) - UPDATABLE_FIELDS
+    invalid = set(fields) - updatable_fields
     if invalid:
         raise ValueError(f"Invalid fields: {invalid}")
 
@@ -182,13 +173,12 @@ def update_recipe(login_id: int, recipe_id: int, **fields) -> Recipe:
     return recipe
 
 
-def delete_recipe(login_id: int, recipe_id: int) -> bool:
+def delete_recipe(recipe_id: int) -> bool:
     """
     Permanently deletes a recipe. Cascading deletes on RecipeIngredients,
     RecipeHashtags, and CollectedRecipes are handled at the DB level.
 
     Args:
-        login_id:      The ID for the current login session
         recipe_id: The ID of the recipe to delete.
 
     Returns:
@@ -198,11 +188,7 @@ def delete_recipe(login_id: int, recipe_id: int) -> bool:
         ValueError:   If recipe_id is missing.
         RuntimeError: If no recipe with that ID exists or deletion fails.
     """
-    recipe = _get_recipe_or_raise(recipe_id)
-
-    session = validate_session(login_id)
-    if session.user_id != recipe.user_id:
-        raise PermissionError("You can only delete your own recipes.")
+    _get_recipe_or_raise(recipe_id)
 
     rows_deleted = Recipe.delete(recipe_id)
     if not rows_deleted:
@@ -216,7 +202,6 @@ def delete_recipe(login_id: int, recipe_id: int) -> bool:
 # ---------------------------------------------------------------------------
 
 def add_ingredient_to_recipe(
-    login_id: int,
     recipe_id: int,
     ingredient_id: int,
     quantity: float = None,
@@ -226,7 +211,6 @@ def add_ingredient_to_recipe(
     Links an existing ingredient to a recipe with an optional quantity and unit.
 
     Args:
-        login_id:      The ID for the current login session
         recipe_id:     The ID of the recipe.
         ingredient_id: The ID of the ingredient to add.
         quantity:      Optional amount of the ingredient.
@@ -241,16 +225,12 @@ def add_ingredient_to_recipe(
                       ingredient is already on the recipe.
     """
 
-    if (recipe_id is None):
+    if recipe_id is None:
         raise ValueError("recipe_id is required.")
     if ingredient_id is None:
         raise ValueError("ingredient_id is required.")
 
-    recipe = _get_recipe_or_raise(recipe_id)
-
-    session = validate_session(login_id)
-    if session.user_id != recipe.user_id:
-        raise PermissionError("You can only modify your own recipes.")
+    _get_recipe_or_raise(recipe_id)
 
     ingredient = Ingredient.get(ingredient_id)
     if not ingredient:
@@ -273,12 +253,11 @@ def add_ingredient_to_recipe(
     return recipe_ingredient
 
 
-def remove_ingredient_from_recipe(login_id: int, recipe_id: int, ingredient_id: int) -> bool:
+def remove_ingredient_from_recipe(recipe_id: int, ingredient_id: int) -> bool:
     """
     Removes an ingredient from a recipe.
 
     Args:
-        login_id:      The ID for the current login session
         recipe_id:     The ID of the recipe.
         ingredient_id: The ID of the ingredient to remove.
 
@@ -294,11 +273,7 @@ def remove_ingredient_from_recipe(login_id: int, recipe_id: int, ingredient_id: 
     if ingredient_id is None:
         raise ValueError("ingredient_id is required.")
 
-    recipe = _get_recipe_or_raise(recipe_id)
-
-    session = validate_session(login_id)
-    if session.user_id != recipe.user_id:
-        raise PermissionError("You can only modify your own recipes.")
+    _get_recipe_or_raise(recipe_id)
 
     existing = RecipeIngredient.query(recipe_id=recipe_id, ingredient_id=ingredient_id)
     if not existing:
@@ -324,13 +299,12 @@ def remove_ingredient_from_recipe(login_id: int, recipe_id: int, ingredient_id: 
 # Hashtags
 # ---------------------------------------------------------------------------
 
-def tag_recipe(login_id: int, recipe_id: int, tag_text: str) -> RecipeHashtag:
+def tag_recipe(recipe_id: int, tag_text: str) -> RecipeHashtag:
     """
     Tags a recipe with a hashtag. Creates the Hashtag if it doesn't exist yet,
     then links it to the recipe via RecipeHashtag.
 
     Args:
-        login_id:  The ID for the current login session
         recipe_id: The ID of the recipe to tag.
         tag_text:  The hashtag text (e.g. 'vegan', 'quick').
 
@@ -347,11 +321,7 @@ def tag_recipe(login_id: int, recipe_id: int, tag_text: str) -> RecipeHashtag:
     if tag_text is None:
         raise ValueError("tag_text cannot be empty.")
 
-    recipe = _get_recipe_or_raise(recipe_id)
-
-    session = validate_session(login_id)
-    if session.user_id != recipe.user_id:
-        raise PermissionError("You can only tag your own recipes.")
+    _get_recipe_or_raise(recipe_id)
 
     tag_text = tag_text.strip().lower() if tag_text else ""
     if not tag_text:
