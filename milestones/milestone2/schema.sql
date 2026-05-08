@@ -81,7 +81,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Actions`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Actions` (
-  `action_id` INT UNSIGNED NOT NULL,
+  `action_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `code` VARCHAR(100) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
   `created_at` DATETIME NOT NULL,
@@ -140,7 +140,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Ingredients`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Ingredients` (
-  `ingredient_id` INT UNSIGNED NOT NULL,
+  `ingredient_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `canonical_unit` VARCHAR(45) NULL DEFAULT NULL,
   PRIMARY KEY (`ingredient_id`),
@@ -182,7 +182,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`AuditLogs`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`AuditLogs` (
-  `audit_id` INT UNSIGNED NOT NULL,
+  `audit_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` INT UNSIGNED NULL DEFAULT NULL,
   `action_id` INT UNSIGNED NULL DEFAULT NULL,
   `event_type` VARCHAR(100) NOT NULL,
@@ -237,7 +237,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`ScoringRules`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`ScoringRules` (
-  `scoring_rule_id` INT UNSIGNED NOT NULL,
+  `scoring_rule_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `action_name` VARCHAR(100) NOT NULL,
   `game_type` VARCHAR(100) NOT NULL,
   `points` INT NOT NULL DEFAULT '0',
@@ -354,7 +354,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Games`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Games` (
-  `game_id` INT UNSIGNED NOT NULL,
+  `game_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `recipe_id` INT UNSIGNED NULL DEFAULT NULL,
   `name` VARCHAR(100) NULL DEFAULT NULL,
   `type` VARCHAR(45) NULL DEFAULT NULL,
@@ -408,7 +408,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Collections`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Collections` (
-  `collection_id` INT UNSIGNED NOT NULL,
+  `collection_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `account_id` INT UNSIGNED NOT NULL,
   `name` VARCHAR(100) NOT NULL,
   `description` VARCHAR(500) NULL DEFAULT NULL,
@@ -460,7 +460,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Comments`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Comments` (
-  `comment_id` INT UNSIGNED NOT NULL,
+  `comment_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `parent_comment_id` INT UNSIGNED DEFAULT NULL,
   `recipe_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
@@ -497,7 +497,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Participants`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Participants` (
-  `participant_id` INT UNSIGNED NOT NULL,
+  `participant_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `game_id` INT UNSIGNED NOT NULL,
   `user_id` INT UNSIGNED NOT NULL,
   `joined_at` DATETIME NULL DEFAULT NULL,
@@ -525,7 +525,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Submissions`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Submissions` (
-  `submission_id` INT UNSIGNED NOT NULL,
+  `submission_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `participant_id` INT UNSIGNED NOT NULL,
   `game_id` INT UNSIGNED NOT NULL,
   `multimedia_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -563,7 +563,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Multimedia`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Multimedia` (
-  `multimedia_id` INT UNSIGNED NOT NULL,
+  `multimedia_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `recipe_id` INT UNSIGNED NULL DEFAULT NULL,
   `submission_id` INT UNSIGNED NULL DEFAULT NULL,
   `cook_log_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -696,7 +696,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Hashtags`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Hashtags` (
-  `hashtag_id` INT UNSIGNED NOT NULL,
+  `hashtag_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `tag_text` VARCHAR(100) NOT NULL,
   `created_at` DATETIME NOT NULL,
   PRIMARY KEY (`hashtag_id`),
@@ -732,7 +732,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`PvpGames`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`PvpGames` (
-  `pvp_game_id` INT UNSIGNED NOT NULL,
+  `pvp_game_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `invite_id` INT UNSIGNED NULL DEFAULT NULL,
   `type` VARCHAR(45) NOT NULL, -- either Cookoff or Duel
   `created_at` DATETIME NOT NULL,
@@ -754,7 +754,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Invites`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Invites` (
-  `invite_id` INT UNSIGNED NOT NULL,
+  `invite_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `sender_id` INT UNSIGNED NOT NULL,
   `receiver_id` INT UNSIGNED NOT NULL,
   `game_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -838,7 +838,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`NotificationTypes`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`NotificationTypes` (
-  `notification_type_id` INT UNSIGNED NOT NULL,
+  `notification_type_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `type_name` VARCHAR(45) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
   PRIMARY KEY (`notification_type_id`),
@@ -854,7 +854,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Notifications`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Notifications` (
-  `notification_id` INT UNSIGNED NOT NULL,
+  `notification_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` INT UNSIGNED NOT NULL,
   `notification_type_id` INT UNSIGNED NOT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT '0',
@@ -935,7 +935,7 @@ SHOW WARNINGS;
 DROP TABLE IF EXISTS `foodfight_db`.`Roles`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`Roles` (
-  `role_id` INT UNSIGNED NOT NULL,
+  `role_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `description` VARCHAR(255) NULL DEFAULT NULL,
   `created_at` DATETIME NOT NULL,
@@ -980,7 +980,7 @@ DROP TABLE IF EXISTS `foodfight_db`.`UserAchievements`;
 
 CREATE TABLE IF NOT EXISTS `foodfight_db`.`UserAchievements` (
   `user_id` INT UNSIGNED NOT NULL,
-  `achievement_id` INT UNSIGNED NOT NULL,
+  `achievement_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `earned_at` DATETIME NOT NULL,
   PRIMARY KEY (`user_id`, `achievement_id`),
   INDEX `fk_userachievement_achievement_idx` (`achievement_id` ASC) VISIBLE,

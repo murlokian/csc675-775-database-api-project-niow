@@ -63,7 +63,7 @@ class Account(Base):
 class Achievement(Base):
     __tablename__ = 'Achievements'
 
-    achievement_id = Column(Integer, primary_key=True, nullable=False)
+    achievement_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     name = Column(String, nullable=False)
     code = Column(String, nullable=False, unique=True)
@@ -77,7 +77,7 @@ class Achievement(Base):
 class Action(Base):
     __tablename__ = "Actions"
 
-    action_id = Column(Integer, primary_key=True, nullable=False)
+    action_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     code = Column(String, nullable=False, unique=True)
     description = Column(String)
@@ -115,7 +115,7 @@ class Allergen(Base):
 class Ingredient(Base):
     __tablename__ = "Ingredients"
 
-    ingredient_id = Column(Integer, primary_key=True, nullable=False)
+    ingredient_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
     name = Column(String, nullable=False, unique=True)
     canonical_unit = Column(String)
 
@@ -139,7 +139,7 @@ class AllergenComponent(Base):
 class AuditLog(Base):
     __tablename__ = "AuditLogs"
 
-    audit_id = Column(Integer, primary_key=True, nullable=False)
+    audit_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
     user_id = Column(Integer, foreign_key=True,
                      on_delete="SET NULL", on_update="CASCADE")
     action_id = Column(Integer, foreign_key=True,
@@ -170,7 +170,7 @@ class Block(Base):
 class ScoringRule(Base):
     __tablename__ = "ScoringRules"
 
-    scoring_rule_id = Column(Integer, primary_key=True, nullable=False)
+    scoring_rule_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     action_name = Column(String, nullable=False)
     game_type = Column(String, nullable=False)
@@ -246,7 +246,7 @@ class Recipe(Base):
 class Game(Base):
     __tablename__ = "Games"
 
-    game_id = Column(Integer, primary_key=True, nullable=False)
+    game_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
     recipe_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
 
     name = Column(String)
@@ -280,7 +280,7 @@ class Challenge(Base):
 class Collection(Base):
     __tablename__ = "Collections"
 
-    collection_id = Column(Integer, primary_key=True, nullable=False)
+    collection_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     account_id = Column(Integer, nullable=False, foreign_key=True,
                         on_delete="CASCADE", on_update="CASCADE")
@@ -312,7 +312,7 @@ class Comment(Base):
     __tablename__ = "Comments"
 
     # PK; comment_id made unique to avoid duplicate ids given comments made by same user_id under the same recipe_id
-    comment_id = Column(Integer, primary_key=True, nullable=False, unique=True)
+    comment_id = Column(Integer, primary_key=True, nullable=False, unique=True, auto_increment=True)
 
     # PKFKs
     recipe_id = Column(Integer, nullable=False, primary_key=True,
@@ -333,7 +333,7 @@ class Comment(Base):
 class Participant(Base):
     __tablename__ = "Participants"
 
-    participant_id = Column(Integer, primary_key=True, nullable=False)
+    participant_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
     game_id = Column(Integer, nullable=False, foreign_key=True,
                      on_delete="CASCADE", on_update="CASCADE")
     user_id = Column(Integer, nullable=False, foreign_key=True,
@@ -347,7 +347,7 @@ class Participant(Base):
 class Submission(Base):
     __tablename__ = "Submissions"
 
-    submission_id = Column(Integer, primary_key=True, nullable=False)
+    submission_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     participant_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
     game_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -362,7 +362,7 @@ class Submission(Base):
 class Multimedia(Base):
     __tablename__ = "Multimedia"
 
-    multimedia_id = Column(Integer, primary_key=True, nullable=False)
+    multimedia_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     # FKs
     recipe_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
@@ -441,7 +441,7 @@ class Friendship(Base):
 class Hashtag(Base):
     __tablename__ = "Hashtags"
 
-    hashtag_id = Column(Integer, primary_key=True, nullable=False)
+    hashtag_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     tag_text = Column(String, nullable=False, unique=True)
     created_at = Column(datetime, nullable=False)
@@ -465,7 +465,7 @@ class Image(Base):
 class PvpGame(Base):
     __tablename__ = "PvpGames"
 
-    pvp_game_id = Column(Integer, primary_key=True, nullable=False)
+    pvp_game_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     invite_id = Column(Integer, foreign_key=True, on_delete="SET NULL", on_update="CASCADE")
 
@@ -479,7 +479,7 @@ class PvpGame(Base):
 class Invite(Base):
     __tablename__ = "Invites"
 
-    invite_id = Column(Integer, primary_key=True, nullable=False)
+    invite_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     sender_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
     receiver_id = Column(Integer, nullable=False, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
@@ -528,7 +528,7 @@ class Login(Base):
 class NotificationType(Base):
     __tablename__ = "NotificationTypes"
 
-    notification_type_id = Column(Integer, primary_key=True, nullable=False)
+    notification_type_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     type_name = Column(String, nullable=False, unique=True)
     description = Column(String)
@@ -540,7 +540,7 @@ class NotificationType(Base):
 class Notification(Base):
     __tablename__ = "Notifications"
 
-    notification_id = Column(Integer, primary_key=True, nullable=False)
+    notification_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     user_id = Column(Integer, nullable=False, foreign_key=True,
                      on_delete="CASCADE", on_update="CASCADE")
@@ -585,7 +585,7 @@ class RecipeIngredient(Base):
 class Role(Base):
     __tablename__ = "Roles"
 
-    role_id = Column(Integer, primary_key=True, nullable=False)
+    role_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
 
     name = Column(String, nullable=False, unique=True)
     description = Column(String)

@@ -175,7 +175,7 @@ class TestAddIngredientToRecipe(BaseRecipeWithIngredientTestCase):
 # remove_ingredient_from_recipe
 # ---------------------------------------------------------------------------
 
-@unittest.skip("Not ready yet")
+# @unittest.skip("Not ready yet")
 class TestRemoveIngredientFromRecipe(BaseRecipeWithIngredientTestCase):
 
     def setUp(self):
@@ -200,7 +200,7 @@ class TestRemoveIngredientFromRecipe(BaseRecipeWithIngredientTestCase):
 # tag_recipe
 # ---------------------------------------------------------------------------
 
-@unittest.skip("Not ready yet")
+# @unittest.skip("Not ready yet")
 class TestTagRecipe(BaseRecipeTestCase):
 
     def test_tag_recipe_returns_recipe_hashtag(self):
