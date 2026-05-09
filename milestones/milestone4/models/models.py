@@ -44,6 +44,41 @@ class User(Base):
         many=True,
         backreference="user")
 
+    recipes = Relation(
+        "Recipe",
+        foreign_key="user_id",
+        many=True,
+        backreference="user"
+    )
+
+    comments = Relation(
+        "Comment",
+        foreign_key="user_id",
+        many=True,
+        backreference="user"
+    )
+
+    likes = Relation(
+        "Like",
+        foreign_key="user_id",
+        many=True,
+        backreference="user"
+    )
+
+    participants = Relation(
+        "Participant",
+        foreign_key="user_id",
+        many=True,
+        backreference="user"
+    )
+
+    notifications = Relation(
+        "Notification",
+        foreign_key="user_id",
+        many=True,
+        backreference="user"
+    )
+
     def __repr__(self):
         return f"User(user_id: {self.user_id}, username: {self.username})"
 
@@ -56,6 +91,19 @@ class Account(Base):
 
     created_at = Column(datetime)
 
+    collections = Relation(
+        "Collection",
+        foreign_key="account_id",
+        many=True,
+        backreference="account"
+    )
+
+    cook_logs = Relation(
+        "CookLog",
+        foreign_key="account_id",
+        many=True,
+        backreference="account"
+    )
 
     def __repr__(self):
         return f"Account(account_id {self.account_id}, user_id {self.user_id})"
@@ -83,6 +131,20 @@ class Action(Base):
     description = Column(String)
     created_at = Column(datetime, nullable=False)
 
+    role_permissions = Relation(
+        "RolePermission",
+        foreign_key="action_id",
+        many=True,
+        backreference="action"
+    )
+
+    audit_logs = Relation(
+        "AuditLog",
+        foreign_key="action_id",
+        many=True,
+        backreference="action"
+    )
+
     def __repr__(self):
         return f"Action(action_id: {self.action_id}, code: {self.code})"
 
@@ -108,6 +170,13 @@ class Allergen(Base):
     name = Column(String, nullable=False, unique=True)
     severity = Column(String)
 
+    components = Relation(
+        "AllergenComponent",
+        foreign_key="allergen_id",
+        many=True,
+        backreference="allergen"
+    )
+
     def __repr__(self):
         return f"Allergen(allergen_id: {self.allergen_id}, name: {self.name})"
 
@@ -118,6 +187,20 @@ class Ingredient(Base):
     ingredient_id = Column(Integer, primary_key=True, nullable=False, auto_increment=True)
     name = Column(String, nullable=False, unique=True)
     canonical_unit = Column(String)
+
+    recipe_links = Relation(
+        "RecipeIngredient",
+        foreign_key="ingredient_id",
+        many=True,
+        backreference="ingredient"
+    )
+
+    allergen_components = Relation(
+        "AllergenComponent",
+        foreign_key="ingredient_id",
+        many=True,
+        backreference="ingredient"
+    )
 
     def __repr__(self):
         return f"Ingredient(ingredient_id: {self.ingredient_id}, name: {self.name})"
@@ -191,6 +274,13 @@ class Cuisine(Base):
     description = Column(String)
     region = Column(String)
 
+    recipes = Relation(
+        "Recipe",
+        foreign_key="cuisine_id",
+        many=True,
+        backreference="cuisine"
+    )
+
     def __repr__(self):
         return f"Cuisine(cuisine_id: {self.cuisine_id}, name: {self.name})"
 
@@ -204,6 +294,13 @@ class Diet(Base):
     description = Column(String)
     restrictions = Column(String, nullable=False)
 
+    recipes = Relation(
+        "Recipe",
+        foreign_key="diet_id",
+        many=True,
+        backreference="diet"
+    )
+
     def __repr__(self):
         return f"Diet(diet_id: {self.diet_id}, name: {self.name})"
 
@@ -216,6 +313,13 @@ class Course(Base):
     name = Column(String, nullable=False, unique=True)
     description = Column(String)
     typical_order = Column(Integer)
+
+    recipes = Relation(
+        "Recipe",
+        foreign_key="course_id",
+        many=True,
+        backreference="course"
+    )
 
     def __repr__(self):
         return f"Course(course_id: {self.course_id}, name: {self.name})"
@@ -239,6 +343,62 @@ class Recipe(Base):
     serves = Column(Integer)
     created_at = Column(datetime)
 
+    ingredients = Relation(
+        "RecipeIngredient",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
+    comments = Relation(
+        "Comment",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
+    likes = Relation(
+        "Like",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
+    hashtags = Relation(
+        "RecipeHashtag",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
+    multimedia_items = Relation(
+        "Multimedia",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
+    games = Relation(
+        "Game",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
+    collected_in = Relation(
+        "CollectedRecipe",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
+    cook_logs = Relation(
+        "CookLog",
+        foreign_key="recipe_id",
+        many=True,
+        backreference="recipe"
+    )
+
     def __repr__(self):
         return f"Recipe(recipe_id: {self.recipe_id}, title: {self.title})"
 
@@ -254,6 +414,48 @@ class Game(Base):
     start_at = Column(datetime)
     end_at = Column(datetime)
     created_at = Column(datetime)
+
+    participants = Relation(
+        "Participant",
+        foreign_key="game_id",
+        many=True,
+        backreference="game"
+    )
+
+    submissions = Relation(
+        "Submission",
+        foreign_key="game_id",
+        many=True,
+        backreference="game"
+    )
+
+    challenge = Relation(
+        "Challenge",
+        foreign_key="game_id",
+        many=False,
+        backreference="game"
+    )
+
+    cookoff = Relation(
+        "CookOff",
+        foreign_key="game_id",
+        many=False,
+        backreference="game"
+    )
+
+    duel = Relation(
+        "Duel",
+        foreign_key="game_id",
+        many=False,
+        backreference="game"
+    )
+
+    invites = Relation(
+        "Invite",
+        foreign_key="game_id",
+        many=True,
+        backreference="game"
+    )
 
     def __repr__(self):
         return f"Game(game_id: {self.game_id}, name: {self.name})"
@@ -288,6 +490,13 @@ class Collection(Base):
     name = Column(String, nullable=False)
     description = Column(String)
     created_at = Column(datetime, nullable=False)
+
+    collected_recipes = Relation(
+        "CollectedRecipe",
+        foreign_key="collection_id",
+        many=True,
+        backreference="collection"
+    )
 
     def __repr__(self):
         return f"Collection(collection_id: {self.collection_id}, name: {self.name})"
@@ -326,6 +535,14 @@ class Comment(Base):
     content = Column(String)
     created_at = Column(datetime)
 
+    replies = Relation(
+        "Comment",
+        foreign_key="parent_comment_id",
+        local_key="comment_id",
+        many=True,
+        backreference="parent_comment"
+    )
+
     def __repr__(self):
         return f"Comment(comment_id: {self.comment_id}, recipe_id: {self.recipe_id})"
 
@@ -339,6 +556,20 @@ class Participant(Base):
     user_id = Column(Integer, nullable=False, foreign_key=True,
                      on_delete="CASCADE", on_update="CASCADE")
     joined_at = Column(datetime)
+
+    submissions = Relation(
+        "Submission",
+        foreign_key="participant_id",
+        many=True,
+        backreference="participant"
+    )
+
+    votes = Relation(
+        "Vote",
+        foreign_key="participant_id",
+        many=True,
+        backreference="participant"
+    )
 
     def __repr__(self):
         return f"Participant(participant_id: {self.participant_id}, game_id: {self.game_id}, user_id: {self.user_id})"
@@ -356,6 +587,20 @@ class Submission(Base):
     score = Column(Integer, default=0)
     created_at = Column(datetime, nullable=False)
 
+    votes = Relation(
+        "Vote",
+        foreign_key="submission_id",
+        many=True,
+        backreference="submission"
+    )
+
+    multimedia_items = Relation(
+        "Multimedia",
+        foreign_key="submission_id",
+        many=True,
+        backreference="submission"
+    )
+
     def __repr__(self):
         return f"Submission(submission_id: {self.submission_id}, participant_id: {self.participant_id})"
 
@@ -372,6 +617,20 @@ class Multimedia(Base):
     file_url = Column(String, nullable=False)
     media_type = Column(String) # changed from mime_type.... whatever that is
     created_at = Column(datetime, nullable=False)
+
+    image = Relation(
+        "Image",
+        foreign_key="multimedia_id",
+        many=False,
+        backreference="multimedia"
+    )
+
+    video = Relation(
+        "Video",
+        foreign_key="multimedia_id",
+        many=False,
+        backreference="multimedia"
+    )
 
     def __repr__(self):
         return f"Multimedia(multimedia_id: {self.multimedia_id}, file_url: {self.file_url})"
@@ -391,6 +650,13 @@ class CookLog(Base):
     first_cooked_at = Column(datetime)
     last_cooked_at = Column(datetime)
     cook_count = Column(Integer, nullable=False, default=1)
+
+    multimedia_items = Relation(
+        "Multimedia",
+        foreign_key="cook_log_id",
+        many=True,
+        backreference="cook_log"
+    )
 
     def __repr__(self):
         return f"CookLog(account_id: {self.account_id}, recipe_id: {self.recipe_id})"
@@ -445,6 +711,13 @@ class Hashtag(Base):
 
     tag_text = Column(String, nullable=False, unique=True)
     created_at = Column(datetime, nullable=False)
+
+    recipe_links = Relation(
+        "RecipeHashtag",
+        foreign_key="hashtag_id",
+        many=True,
+        backreference="hashtag"
+    )
 
     def __repr__(self):
         return f"Hashtag(hashtag_id: {self.hashtag_id}, tag_text: {self.tag_text})"
@@ -533,6 +806,13 @@ class NotificationType(Base):
     type_name = Column(String, nullable=False, unique=True)
     description = Column(String)
 
+    notifications = Relation(
+        "Notification",
+        foreign_key="notification_type_id",
+        many=True,
+        backreference="notification_type"
+    )
+
     def __repr__(self):
         return f"NotificationType(notification_type_id: {self.notification_type_id}, type_name: {self.type_name})"
 
@@ -591,6 +871,20 @@ class Role(Base):
     description = Column(String)
     created_at = Column(datetime, nullable=False)
 
+    permissions = Relation(
+        "RolePermission",
+        foreign_key="role_id",
+        many=True,
+        backreference="role"
+    )
+
+    user_roles = Relation(
+        "UserRole",
+        foreign_key="role_id",
+        many=True,
+        backreference="role"
+    )
+
     def __repr__(self):
         return f"Role(role_id: {self.role_id}, name: {self.name})"
 
@@ -621,6 +915,13 @@ class UserAchievement(Base):
                                      foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
 
     earned_at = Column(datetime, nullable=False)
+
+    user_achievements = Relation(
+        "UserAchievement",
+        foreign_key="achievement_id",
+        many=True,
+        backreference="achievement"
+    )
 
     def __repr__(self):
         return f"UserAchievement(user_id: {self.user_id}, achievement_id: {self.achievement_id})"

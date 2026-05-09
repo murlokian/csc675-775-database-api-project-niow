@@ -231,6 +231,29 @@ def get_user(user_id: int) -> User:
     user.password = None
     return user
 
+def get_user_profile(user_id: int) -> dict:
+    """
+    Retrieves a user profile and related data using ORM relations.
+
+    This demonstrates relationship loading from the User model.
+    """
+    if user_id is None:
+        raise ValueError("user_id is required.")
+
+    user = User.get(user_id)
+    if not user:
+        raise RuntimeError(f"No user found with user_id={user_id}.")
+
+    user.password = None
+
+    return {
+        "user": user,
+        "account": user.account,
+        "logins": user.logins,
+        "recipes": user.recipes,
+        "comments": user.comments,
+        "likes": user.likes,
+    }
 
 def delete_user(user_id: int) -> bool:
     """

@@ -127,11 +127,28 @@ def get_recipes_by_user(user_id: int) -> list[Recipe]:
     if user_id is None:
         raise ValueError("user_id is required.")
 
-    if not User.get(user_id):
+    user = User.get(user_id)
+    if not user:
         raise RuntimeError(f"No user found with user_id={user_id}.")
 
-    return Recipe.query(user_id=user_id)
+    return user.recipes
 
+def get_recipe_details(recipe_id: int) -> dict:
+    """
+    Retrieves a recipe and related data using ORM relations.
+
+    This demonstrates relationship loading from the Recipe model.
+    """
+    recipe = _get_recipe_or_raise(recipe_id)
+
+    return {
+        "recipe": recipe,
+        "ingredients": recipe.ingredients,
+        "hashtags": recipe.hashtags,
+        "comments": recipe.comments,
+        "likes": recipe.likes,
+        "multimedia": recipe.multimedia_items,
+    }
 
 def update_recipe(recipe_id: int, **fields) -> Recipe:
     """
@@ -349,3 +366,17 @@ def tag_recipe(recipe_id: int, tag_text: str) -> RecipeHashtag:
 
     recipe_hashtag.save()
     return recipe_hashtag
+
+def get_recipe_engagement(recipe_id: int) -> dict:
+    """
+    Returns related engagement records for a recipe using relations.
+    """
+    recipe = _get_recipe_or_raise(recipe_id)
+
+    return {
+        "recipe": recipe,
+        "comments": recipe.comments,
+        "likes": recipe.likes,
+        "games": recipe.games,
+        "cook_logs": recipe.cook_logs,
+    }

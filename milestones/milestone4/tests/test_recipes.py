@@ -60,6 +60,16 @@ class TestGetRecipe(BaseRecipeTestCase):
         with self.assertRaises(ValueError):
             get_recipe(None)
 
+    def test_get_recipe_details_returns_related_data(self):
+        details = get_recipe_details(self.recipe.recipe_id)
+
+        self.assertIn("recipe", details)
+        self.assertIn("ingredients", details)
+        self.assertIn("hashtags", details)
+        self.assertIn("comments", details)
+        self.assertIn("likes", details)
+        self.assertEqual(details["recipe"].recipe_id, self.recipe.recipe_id)
+
 
 # ---------------------------------------------------------------------------
 # get_recipes_by_user
@@ -89,6 +99,14 @@ class TestGetRecipesByUser(BaseUserTestCase):
         with self.assertRaises(ValueError):
             get_recipes_by_user(None)
 
+    def test_get_recipes_by_user_uses_relation(self):
+        create_recipe(self.user.user_id, title="Pasta")
+        create_recipe(self.user.user_id, title="Salad")
+
+        result = get_recipes_by_user(self.user.user_id)
+
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0].user_id, self.user.user_id)
 
 # ---------------------------------------------------------------------------
 # update_recipe
