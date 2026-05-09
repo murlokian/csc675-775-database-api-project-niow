@@ -39,8 +39,12 @@ BEGIN
     DECLARE tmp_user_b INT UNSIGNED;
 
     IF NEW.user_id_a = NEW.user_id_b THEN
+        -- ** ALL FORCED FAILURES REPLACED WITH SIGNAL 45000 **
         -- force failure through NOT NULL constraint
-        SET NEW.user_id_a = NULL;
+        -- SET NEW.user_id_a = NULL;
+
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Users cannot create a friendship with themselves.';
     ELSE
         SET tmp_user_a = SMALLER_USER_ID_FN(NEW.user_id_a, NEW.user_id_b);
         SET tmp_user_b = LARGER_USER_ID_FN(NEW.user_id_a, NEW.user_id_b);
@@ -55,8 +59,8 @@ BEFORE INSERT ON Blocks
 FOR EACH ROW
 BEGIN
     IF NEW.requester_id = NEW.target_id THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.requester_id = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Users cannot block themselves.';
     END IF;
 END $$
 
@@ -86,8 +90,8 @@ BEGIN
     ) INTO active_like_exists;
 
     IF active_like_exists THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.created_at = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Only one active like may exist for the same user and recipe.';
     END IF;
 END $$
 
@@ -151,8 +155,8 @@ BEGIN
         WHERE game_id = NEW.game_id;
 
         IF existing_participants >= duel_limit THEN
-            -- force failure through NOT NULL constraint
-            SET NEW.game_id = NULL;
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Duel participant limit exceeded (max 2).';
         END IF;
     END IF;
 END $$
@@ -167,7 +171,7 @@ BEGIN
     FROM Games
     WHERE game_id = gameID;
 
-    SELECT COALESCE(points, 1)
+    SELECT points
     INTO vote_points
     FROM ScoringRules
     WHERE action_name = 'VOTE'
@@ -208,8 +212,8 @@ BEGIN
         WHERE game_id = NEW.game_id;
 
         IF submission_count = 0 THEN
-            -- force failure through NOT NULL constraint on PK
-            SET NEW.game_id = NULL;
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'CookOff cannot be closed without at least one submission.';
         ELSE
             CALL COUNT_VOTES_PRC(NEW.game_id);
         END IF;
@@ -242,8 +246,8 @@ BEGIN
     WHERE submission_id = NEW.submission_id;
 
     IF submission_owner_id = NEW.participant_id THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.voted_at = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Participants cannot vote on their own submissions.';
     END IF;
 END $$
 
@@ -271,8 +275,8 @@ BEFORE INSERT ON Challenges
 FOR EACH ROW
 BEGIN
     IF NEW.end_at <= NEW.begin_at THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.end_at = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Challenge end date must be later than begin date.';
     END IF;
 END $$
 
@@ -282,8 +286,8 @@ BEFORE UPDATE ON Challenges
 FOR EACH ROW
 BEGIN
     IF NEW.end_at <= NEW.begin_at THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.end_at = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Challenge end date must be later than begin date.';
     END IF;
 END $$
 
@@ -331,8 +335,8 @@ BEFORE INSERT ON CookLogs
 FOR EACH ROW
 BEGIN
     IF NEW.last_cooked_at IS NULL OR NEW.cook_count <= 0 THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.account_id = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'CookLog requires a cook date and positive cook count.';
     END IF;
 END $$
 
@@ -342,8 +346,8 @@ BEFORE UPDATE ON CookLogs
 FOR EACH ROW
 BEGIN
     IF NEW.last_cooked_at IS NULL OR NEW.cook_count <= 0 THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.account_id = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'CookLog requires a cook date and positive cook count.';
     END IF;
 END $$
 
@@ -414,8 +418,8 @@ BEGIN
         WHERE account_id = NEW.user_id;
 
         IF actual_cooks < required_cooks THEN
-            -- force failure through NOT NULL constraint
-            SET NEW.earned_at = NULL;
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'User has not met the CookLog threshold for this achievement.';
         END IF;
     END IF;
 END $$
@@ -446,8 +450,8 @@ BEGIN
         ) INTO block_exists;
 
         IF block_exists THEN
-            -- force failure through NOT NULL constraint
-            SET NEW.created_at = NULL;
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Blocked users cannot like this recipe.';
         END IF;
     END IF;
 END $$
@@ -474,8 +478,8 @@ BEGIN
         ) INTO block_exists;
 
         IF block_exists THEN
-            -- force failure through NOT NULL constraint
-            SET NEW.recipe_id = NULL;
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Blocked users cannot comment on this recipe.';
         END IF;
     END IF;
 END $$
@@ -509,8 +513,8 @@ BEGIN
         ) INTO block_exists;
 
         IF block_exists THEN
-            -- force failure through NOT NULL constraint
-            SET NEW.voted_at = NULL;
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Blocked users cannot vote on this submission.';
         END IF;
     END IF;
 END $$
@@ -520,19 +524,14 @@ END $$
    The application must set @current_user_id before updating or deleting Recipes.
 ===================================================================================== */
 
-DROP TABLE IF EXISTS BusinessRuleReject $$
-CREATE TABLE BusinessRuleReject (
-    reject_id INT UNSIGNED NOT NULL
-) $$
-
 DROP TRIGGER IF EXISTS RECIPE_OWNER_UPDATE_TRG $$
 CREATE TRIGGER RECIPE_OWNER_UPDATE_TRG
 BEFORE UPDATE ON Recipes
 FOR EACH ROW
 BEGIN
     IF @current_user_id IS NULL OR OLD.user_id IS NULL OR @current_user_id <> OLD.user_id THEN
-        -- Force failure through NOT NULL constraint on the PK.
-        SET NEW.recipe_id = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Only the recipe owner may update this recipe.';
     END IF;
 END $$
 
@@ -542,8 +541,8 @@ BEFORE DELETE ON Recipes
 FOR EACH ROW
 BEGIN
     IF @current_user_id IS NULL OR OLD.user_id IS NULL OR @current_user_id <> OLD.user_id THEN
-        -- Force failure through helper table NOT NULL constraint.
-        INSERT INTO BusinessRuleReject (reject_id) VALUES (NULL);
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Only the recipe owner may delete this recipe.';
     END IF;
 END $$
 
@@ -575,8 +574,8 @@ BEGIN
     WHERE participant_id = NEW.participant_id;
 
     IF participant_game_id <> NEW.game_id THEN
-        -- force failure through NOT NULL constraint
-        SET NEW.created_at = NULL;
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Submission game_id must match the participant game_id.';
     END IF;
 END $$
 
