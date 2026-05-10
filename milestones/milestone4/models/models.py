@@ -970,3 +970,25 @@ class Vote(Base):
 
     def __repr__(self):
         return f"Vote(participant_id: {self.participant_id}, submission_id: {self.submission_id})"
+
+# added by business-rules, needs a model for domains.py to interact with
+class MonthlyCookingSummary(Base):
+    table_name = "MonthlyCookingSummary"
+
+    def __init__(
+        self,
+        account_id,
+        summary_year,
+        summary_month,
+        total_cook_count=0,
+        unique_recipes_count=0,
+        media_count=0,
+        created_at=None,
+    ):
+        self.account_id = account_id
+        self.summary_year = summary_year
+        self.summary_month = summary_month
+        self.total_cook_count = total_cook_count
+        self.unique_recipes_count = unique_recipes_count
+        self.media_count = media_count
+        self.created_at = created_at
