@@ -165,9 +165,7 @@ Start early to avoid stress later. This project is an opportunity to build a sys
 
 ## Copyright
 
-© 2026 Team Alias. All rights reserved.
-
-Each team must replace **Team Alias** with their approved team alias. Repositories that do not update this section will be considered incomplete.
+© 2026 NIOW. All rights reserved.
 
 No part of this repository may be reproduced, distributed, or transmitted in any form or by any means without prior written permission from the instructor.
 
