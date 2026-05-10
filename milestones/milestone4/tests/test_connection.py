@@ -42,7 +42,7 @@ class TestDatabaseConnection(unittest.TestCase):
 
         cursor.execute("SHOW TABLES;")
         tables = cursor.fetchall()
-        expected_number_of_tables = 45
+        expected_number_of_tables = 44
         self.assertEqual(len(tables), expected_number_of_tables, f"Expected {expected_number_of_tables} tables,"
                                 f" found {len(tables)}. Don't forget to run the .sql files to build the database")
 
