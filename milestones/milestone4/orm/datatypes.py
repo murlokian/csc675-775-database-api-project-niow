@@ -28,6 +28,9 @@
 #   The ORM will use the data types (Integer, String, Boolean, Date) to validate values and generate
 #   SQL queries when interacting with the database.
 
+from datetime import date, datetime, time as _time
+from decimal import Decimal as _PyDecimal, InvalidOperation
+
 class Integer:
     _RANGES = {
         "TINYINT": (-128, 127),
@@ -43,7 +46,7 @@ class Integer:
         self.length = length
 
     # TODO: Implement a method to validate if the integer type is within valid ranges (e.g., for different database systems)
-    def validate(self):
+    def validate(self, value = None):
         if self.type not in self._RANGES:
             raise ValueError(
                 f"Invalid integer type {self.type!r}. "
@@ -141,7 +144,7 @@ class Float:
         self.type = type.upper()
 
     # TODO: Implement a method to validate if the float type fits the allowed precision for the database (e.g., not exceeding maximum limits)
-    def validate(self):
+    def validate(self, value =None):
         if self.type not in self._VALID:
             raise ValueError(
                 f"Invalid float type {self.type!r}. Expected one of {sorted(self._VALID)}."
@@ -162,8 +165,7 @@ class Boolean:
     def __init__(self):
         self.type = "BOOLEAN"
 
-    # TODO: Implement a method to validate if the boolean type is correctly represented (should only allow True, False, or NULL)
-    def validate(self):
+    def validate(self, value =None):
         if value is None:
             return True
         if isinstance(value, bool):
@@ -175,7 +177,7 @@ class Boolean:
             f"Expected bool (or 0/1) for BOOLEAN, got {type(value).__name__}: {value!r}."
         )
 
-    # TODO: Implement a method to get the SQL representation of the boolean type (e.g., "BOOLEAN")
+
     def to_sql(self):
         return self.type
 
@@ -193,7 +195,7 @@ class Date:
         self.type = type.upper()
 
     # TODO: Implement a method to validate if the date type is correctly formatted (e.g., for DATE: "YYYY-MM-DD")
-    def validate(self):
+    def validate(self,value =None):
         if self.type not in self._VALID:
             raise ValueError(
                 f"Invalid date type {self.type!r}. Expected one of {sorted(self._VALID)}."
@@ -201,9 +203,8 @@ class Date:
         if value is None:
             return True
 
-            # datetime / date / time objects are always fine.
-        import datetime as _dt
-        if isinstance(value, (_dt.date, _dt.datetime, _dt.time)):
+
+        if isinstance(value, (date, datetime, _time)):
             return True
 
         # If the user passed a string, do a soft format check.
@@ -214,7 +215,7 @@ class Date:
                     if not (1901 <= year <= 2155):
                         raise ValueError("YEAR must be between 1901 and 2155.")
                 else:
-                    _dt.datetime.strptime(value, self._FORMATS[self.type])
+                    datetime.strptime(value, self._FORMATS[self.type])
                 return True
             except ValueError as exc:
                 raise ValueError(
@@ -253,9 +254,8 @@ class Decimal:
             )
 
         if value is not None:
-            from decimal import Decimal as _Dec, InvalidOperation
             try:
-                _Dec(str(value))
+                _PyDecimal(str(value))
             except (InvalidOperation, ValueError):
                 raise TypeError(
                     f"Value {value!r} is not a valid decimal."
