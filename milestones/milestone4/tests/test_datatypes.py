@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import unittest
 from datetime import date, datetime, time
-from orm.datatypes import Integer, String, Floa t, Boolean, Date, Decimal
+from orm.datatypes import Integer, String, Float, Boolean, Date, Decimal
 
 
 # ---------------------------------------------------------------------------
