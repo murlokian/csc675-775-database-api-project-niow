@@ -22,6 +22,8 @@ Patricia Ann Payumo
 - base.py
   - Added composite key support
 - starting relations.py
+- implement model relationships and entity relations for applicable classes (and tests)
+- implement game service layer (and tests_game)
 
 Boshra Alzindeni
 - columns.py
