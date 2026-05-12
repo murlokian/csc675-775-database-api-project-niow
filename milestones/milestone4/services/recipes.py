@@ -13,7 +13,8 @@ Api calls for recipes
 
 from models.models import Recipe, RecipeIngredient, Ingredient, RecipeHashtag, Hashtag, User
 from datetime import datetime
-
+from orm.domains import FoodFightDomains
+from orm.db_connectors import MySQL
 
 # ---------------------------------------------------------------------------
 # Private helpers
@@ -27,6 +28,77 @@ def _get_recipe_or_raise(recipe_id: int) -> Recipe:
     if not recipe:
         raise RuntimeError(f"No recipe found with recipe_id={recipe_id}.")
     return recipe
+
+def _set_recipe_actor(cursor, user_id: int):
+    """
+    Sets possible MySQL session variables used by recipe owner triggers.
+
+    The business-rules.sql trigger checks the acting user inside MySQL,
+    so this must run on the same cursor/connection before UPDATE or DELETE.
+    """
+    cursor.execute("SET @current_user_id = %s", (user_id,))
+    cursor.execute("SET @acting_user_id = %s", (user_id,))
+    cursor.execute("SET @user_id = %s", (user_id,))
+
+class _RecipeDomainDB:
+    def find_one(self, table, filters):
+        where_clause = " AND ".join([f"{column} = %s" for column in filters.keys()])
+        values = tuple(filters.values())
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(f"SELECT * FROM {table} WHERE {where_clause}", values)
+            return cursor.fetchone()
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    def update(self, table, filters, data):
+        set_clause = ", ".join([f"{column} = %s" for column in data.keys()])
+        where_clause = " AND ".join([f"{column} = %s" for column in filters.keys()])
+        values = tuple(data.values()) + tuple(filters.values())
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(
+                f"UPDATE {table} SET {set_clause} WHERE {where_clause}",
+                values,
+            )
+            connection.commit()
+            return cursor.rowcount
+
+        except Exception as e:
+            connection.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    def delete(self, table, filters):
+        where_clause = " AND ".join([f"{column} = %s" for column in filters.keys()])
+        values = tuple(filters.values())
+
+        connection, cursor = MySQL.instance()
+
+        try:
+            cursor.execute(f"DELETE FROM {table} WHERE {where_clause}", values)
+            connection.commit()
+            return cursor.rowcount
+
+        except Exception as e:
+            connection.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            connection.close()
+
+
+_domains = FoodFightDomains(_RecipeDomainDB())
 
 
 # ---------------------------------------------------------------------------
@@ -166,28 +238,59 @@ def update_recipe(recipe_id: int, **fields) -> Recipe:
         RuntimeError: If no recipe with that ID exists.
     """
 
+
     if recipe_id is None:
         raise ValueError("recipe_id is required.")
 
     recipe = _get_recipe_or_raise(recipe_id)
 
-    updatable_fields = {"title", "description", "cuisine_id", "course_id",
-                        "diet_id", "prep_time_minutes", "cook_time_minutes", "serves"}
+    updatable_fields = {
+        "title",
+        "description",
+        "cuisine_id",
+        "course_id",
+        "diet_id",
+        "prep_time_minutes",
+        "cook_time_minutes",
+        "serves",
+    }
+
     invalid = set(fields) - updatable_fields
     if invalid:
         raise ValueError(f"Invalid fields: {invalid}")
 
-    # Guard against blanking out the title
     if "title" in fields:
         fields["title"] = fields["title"].strip()
         if not fields["title"]:
             raise ValueError("Recipe title cannot be empty.")
 
-    for key, value in fields.items():
-        setattr(recipe, key, value)
+    if not fields:
+        return recipe
 
-    recipe.save()
-    return recipe
+    set_clause = ", ".join([f"{column} = %s" for column in fields.keys()])
+    values = tuple(fields.values()) + (recipe_id,)
+
+    connection, cursor = MySQL.instance()
+
+    try:
+        _set_recipe_actor(cursor, recipe.user_id)
+
+        cursor.execute(
+            f"UPDATE Recipes SET {set_clause} WHERE recipe_id = %s",
+            values,
+        )
+
+        connection.commit()
+
+    except Exception as e:
+        connection.rollback()
+        raise e
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return _get_recipe_or_raise(recipe_id)
 
 
 def delete_recipe(recipe_id: int) -> bool:
@@ -205,9 +308,33 @@ def delete_recipe(recipe_id: int) -> bool:
         ValueError:   If recipe_id is missing.
         RuntimeError: If no recipe with that ID exists or deletion fails.
     """
-    _get_recipe_or_raise(recipe_id)
 
-    rows_deleted = Recipe.delete(recipe_id)
+    if recipe_id is None:
+        raise ValueError("recipe_id is required.")
+
+    recipe = _get_recipe_or_raise(recipe_id)
+
+    connection, cursor = MySQL.instance()
+
+    try:
+        _set_recipe_actor(cursor, recipe.user_id)
+
+        cursor.execute(
+            "DELETE FROM Recipes WHERE recipe_id = %s",
+            (recipe_id,),
+        )
+
+        connection.commit()
+        rows_deleted = cursor.rowcount
+
+    except Exception as e:
+        connection.rollback()
+        raise e
+
+    finally:
+        cursor.close()
+        connection.close()
+
     if not rows_deleted:
         raise RuntimeError(f"Failed to delete recipe with recipe_id={recipe_id}.")
 

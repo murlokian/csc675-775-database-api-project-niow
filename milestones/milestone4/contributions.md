@@ -24,6 +24,7 @@ Patricia Ann Payumo
 - starting relations.py
 - implement model relationships and entity relations for applicable classes (and tests)
 - implement game service layer (and tests_game)
+- fix recipe tests for owner triggers
 
 Boshra Alzindeni
 - columns.py
