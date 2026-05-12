@@ -206,7 +206,6 @@ def logout_user(login_id: int) -> bool:
     return True
 
 
-# TODO - Do not expose password in API
 def get_user(user_id: int) -> User:
     """
     Retrieves a user by their primary key.
@@ -228,6 +227,7 @@ def get_user(user_id: int) -> User:
     if not user:
         raise RuntimeError(f"No user found with user_id={user_id}.")
 
+    # Does expose password in API
     user.password = None
     return user
 
