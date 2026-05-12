@@ -50,6 +50,14 @@ class FoodFightDomains:
             return row.get(key, default)
         return getattr(row, key, default)
 
+    """
+    =====================================================================================
+       Business Requirement #1: User Relationship Integrity
+       Users cannot create Friendships or Blocks with themselves.
+       Friendships are undirected, so (A, B) and (B, A) must be stored in one canonical order only.
+    =====================================================================================
+    """
+
     @staticmethod
     def _canonical_user_pair(user_a: int, user_b: int) -> Tuple[int, int]:
         if user_a == user_b:
@@ -123,7 +131,14 @@ class FoodFightDomains:
                 **extra,
             },
         )
-
+    """
+    =====================================================================================
+       Business Requirement #2: Recipe Interaction Integrity
+       Only one active Like may exist for the same User and Recipe.
+       Removed Likes can be kept historically and should not prevent a future Like.
+       A procedure is called if the same User "re-Likes" the Recipe and the corresponding like_id is updated
+    ===================================================================================== 
+    """
     def like_recipe(self, user_id: int, recipe_id: int) -> Any:
         owner_id = self._get_recipe_owner(recipe_id)
 
@@ -181,6 +196,13 @@ class FoodFightDomains:
             },
         )
 
+    """
+   =====================================================================================
+   Business Requirement #3: Game Type Structural Enforcement
+   Duels may not exceed their participant cap
+   CookOffs may not be closed and tallied unless they have at least one Submission.
+    =====================================================================================
+    """
     def close_cookoff_and_count_votes(self, game_id: int, end_at: datetime | None = None) -> Any:
         cookoff = self.db.find_one(self.COOKOFFS, {"game_id": game_id})
 
@@ -192,6 +214,12 @@ class FoodFightDomains:
         self.apply_game_scores(game_id)
         return self.db.update(self.GAMES, {"game_id": game_id}, {"end_at": end_at or self._now()})
 
+    """=====================================================================================
+   Business Requirement #4: An Achievement Cannot Be Awarded to the Same Account Twice
+   The table already has a primary key on (user_id, achievement_id), adding a
+   named UNIQUE constraint makes the rule explicit.
+    =====================================================================================
+    """
     def award_achievement(self, user_id: int, achievement_id: int, earned_at: datetime | None = None) -> Any:
         if self.db.exists(self.USERACHIEVEMENTS, {"user_id": user_id, "achievement_id": achievement_id}):
             raise DomainRuleError("An achievement cannot be awarded to the same account twice.")
@@ -213,6 +241,11 @@ class FoodFightDomains:
             },
         )
 
+    """
+    =====================================================================================
+   Business Requirement #5: A Participant Cannot Vote on Their Own Submission
+    ===================================================================================== 
+    """
     def cast_vote(self, participant_id: int, submission_id: int, value: int = 1) -> Any:
         submission = self._submission(submission_id)
         owner_participant_id = self._submission_participant_id(submission)
@@ -238,7 +271,13 @@ class FoodFightDomains:
                 "voted_at": self._now(),
             },
         )
-
+    """
+    =====================================================================================
+   Business Requirement #6: A Recipe's Ingredient List Cannot Contain Duplicate Ingredients
+   The table already has a primary key on (ingredient_id, recipe_id, adding a named unique
+   constraint makes the rule explicit using the requested order.
+    =====================================================================================
+    """
     def add_recipe_ingredient(
         self,
         recipe_id: int,
@@ -258,7 +297,11 @@ class FoodFightDomains:
                 "unit": unit,
             },
         )
-
+    """
+    =====================================================================================
+   Business Requirement #7: A Challenge Must Have an End Date Later Than Its Start Date
+    ===================================================================================== */
+    """
     @staticmethod
     def _validate_challenge_dates(begin_at: datetime, end_at: datetime) -> None:
         if begin_at is None or end_at is None:
@@ -281,6 +324,12 @@ class FoodFightDomains:
             {"begin_at": begin_at, "end_at": end_at},
         )
 
+    """
+    =====================================================================================
+   Business Requirement #8: Deleting a User Must Anonymize Their Recipes Rather Than Delete Them
+   The Recipes FK already uses ON DELETE SET NULL, and the trigger performs related cleanup.
+    =====================================================================================
+    """
     def delete_user_with_recipe_anonymization(self, user_id: int) -> List[Any]:
         return [
             self.db.update(self.RECIPES, {"user_id": user_id}, {"user_id": None}),
@@ -289,6 +338,11 @@ class FoodFightDomains:
             self.db.delete(self.USERS, {"user_id": user_id}),
         ]
 
+    """
+    =====================================================================================
+   Business Requirement #9: Monthly Cooking Summary Must Be Computable from CookLog Data
+    ===================================================================================== 
+    """
     def compute_monthly_cooking_summary(
         self,
         target_start: date | None = None,
@@ -426,6 +480,11 @@ class FoodFightDomains:
 
         return updates
 
+    """
+    =====================================================================================
+   Business Requirement #14: Submission Ownership and Consistency Integrity
+    =====================================================================================
+    """
     def create_submission(self, submission_id: int, participant_id: int, game_id: int, **extra: Any) -> Any:
         participant = self._get_participant(participant_id)
         participant_game_id = self._participant_game_id(participant)
