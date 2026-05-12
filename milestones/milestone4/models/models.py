@@ -523,13 +523,11 @@ class Comment(Base):
     # PK; comment_id made unique to avoid duplicate ids given comments made by same user_id under the same recipe_id
     comment_id = Column(Integer, primary_key=True, nullable=False, unique=True, auto_increment=True)
 
-    # PKFKs
-    recipe_id = Column(Integer, nullable=False, primary_key=True,
+    # FKs
+    recipe_id = Column(Integer, nullable=False, primary_key=False,
                      foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
-    user_id = Column(Integer, nullable=False, primary_key=True,
+    user_id = Column(Integer, nullable=False, primary_key=False,
                      foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
-
-    # FK
     parent_comment_id = Column(Integer, foreign_key=True, on_delete="CASCADE", on_update="CASCADE")
 
     content = Column(String)

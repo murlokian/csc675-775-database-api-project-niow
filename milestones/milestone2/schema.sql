@@ -476,12 +476,12 @@ CREATE TABLE IF NOT EXISTS `foodfight_db`.`Comments` (
     REFERENCES `foodfight_db`.`Comments` (`comment_id`) -- , `recipe_id`, `user_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `PKFK_COMMENTS_RECIPEID`
+  CONSTRAINT `FK_COMMENTS_RECIPEID`
     FOREIGN KEY (`recipe_id`)
     REFERENCES `foodfight_db`.`Recipes` (`recipe_id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `PKFK_COMMENTS_USERID`
+  CONSTRAINT `FK_COMMENTS_USERID`
     FOREIGN KEY (`user_id`)
     REFERENCES `foodfight_db`.`Users` (`user_id`)
     ON DELETE CASCADE
