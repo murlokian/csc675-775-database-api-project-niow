@@ -38,6 +38,7 @@ ENV/
 # Logs and databases
 *.log
 *.sqlite3
+*.mwb.bak
 
 # Unit test / coverage reports
 htmlcov/
